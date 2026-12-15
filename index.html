@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ГЕОСФЕРА</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ГЕОСФЕРА · карточная игра по географии · 8 класс</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
@@ -14,74 +14,46 @@
   --shadow:0 18px 40px rgba(0,0,0,.45);
   --tw:132px;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%;overflow-x:hidden}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
 body{
   font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);
   background:radial-gradient(1200px 700px at 20% -10%,#123a5c 0,transparent 60%),
              radial-gradient(900px 600px at 110% 20%,#14354f 0,transparent 55%),
              linear-gradient(160deg,#071827,#0a2033 55%,#071424);
+  overflow-x:hidden;
 }
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;z-index:0;
+  background-image:linear-gradient(rgba(143,169,194,.14) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(143,169,194,.14) 1px,transparent 1px);
+  background-size:44px 44px}
 .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:14px 16px 40px}
 
-/* МЕНЮ */
-.menu{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px 20px;min-height:100vh;justify-content:center}
-.menu h1{font-size:32px;letter-spacing:4px;margin:0;color:var(--cream)}
-.menu .subtitle{color:var(--mut);font-size:14px;letter-spacing:2px}
-.menu-btn{padding:16px 32px;font-size:16px;font-weight:700;border:none;border-radius:12px;cursor:pointer;transition:.2s;width:280px}
-.menu-btn.prim{background:linear-gradient(180deg,#25c3ae,#128b7c);color:#04211d}
-.menu-btn.sec{background:linear-gradient(180deg,#17405f,#12314b);color:var(--cream);border:1px solid #2c5c86}
-.menu-btn:hover{transform:translateY(-2px)}
-.menu-btn:disabled{opacity:.5;cursor:not-allowed}
-
-.room{display:none;flex-direction:column;align-items:center;gap:16px;padding:20px;min-height:100vh;justify-content:center}
-.room.on{display:flex}
-.room h2{margin:0;font-size:20px;letter-spacing:2px;color:var(--cream)}
-#qrcode{background:#fff;padding:16px;border-radius:12px;margin:10px 0}
-.room-id{font-size:18px;font-weight:800;color:var(--nation);letter-spacing:2px}
-.room-info{color:var(--mut);font-size:13px;text-align:center}
-.players-list{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.player-tag{background:#0a1c2e;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;color:var(--cream)}
-.player-tag.bot{opacity:.6}
-.player-tag.you{border-color:var(--nature);background:#0d2e28}
-
-header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(180deg,#0f2c47,#0b2035);border:1px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:var(--shadow)}
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#0f2c47,#0b2035);border:1px solid var(--line);
+  border-radius:18px;padding:12px 16px;box-shadow:var(--shadow)}
 .logo{display:flex;align-items:center;gap:12px}
 .logo svg{width:44px;height:44px;color:var(--nation)}
 .logo h1{margin:0;font-size:24px;letter-spacing:4px;font-weight:800}
 .logo small{display:block;letter-spacing:2px;font-size:10px;color:var(--mut);text-transform:uppercase}
-.hstat{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.hstat{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chip{background:#0a1c2e;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:12px;color:var(--mut)}
 .chip b{color:var(--cream);font-size:16px;letter-spacing:1px}
-.btn{cursor:pointer;border:1px solid #2c5c86;background:linear-gradient(180deg,#17405f,#12314b);color:var(--cream);padding:9px 14px;border-radius:12px;font-size:13px;letter-spacing:.6px;transition:.15s}
+.btn{cursor:pointer;border:1px solid #2c5c86;background:linear-gradient(180deg,#17405f,#12314b);
+  color:var(--cream);padding:9px 14px;border-radius:12px;font-size:13px;letter-spacing:.6px;transition:.15s}
 .btn:hover{background:linear-gradient(180deg,#1d5079,#153a58);transform:translateY(-1px)}
 .btn.prim{background:linear-gradient(180deg,#25c3ae,#128b7c);border-color:#3ee0cb;color:#04211d;font-weight:800}
 .btn.warn{background:linear-gradient(180deg,#f2b134,#c2851a);border-color:#ffcf6a;color:#2b1c00;font-weight:800}
 .btn.danger{background:linear-gradient(180deg,#ef6d55,#a83a2a);border-color:#ff8a75;color:#fff;font-weight:800}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 
-main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:14px}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
 .board{background:linear-gradient(180deg,#0b2033,#0a1a2a);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
-
-.table{
-  background:linear-gradient(135deg,rgba(20,40,30,.9),rgba(10,25,18,.95)),
-    repeating-linear-gradient(0deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px),
-    repeating-linear-gradient(90deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px);
-  border:3px solid #2a1f14;border-radius:16px;padding:20px;
-  box-shadow:var(--shadow),inset 0 0 30px rgba(0,0,0,.4);
-  position:relative;margin-bottom:14px;
-}
-.table::before{content:"";position:absolute;inset:6px;border:1px solid rgba(243,234,214,.08);border-radius:10px;pointer-events:none}
-.community{display:flex;gap:10px;justify-content:center;align-items:center;min-height:160px;flex-wrap:wrap;padding:10px 0}
-.community .slot{width:90px;height:130px;border:2px dashed rgba(243,234,214,.2);border-radius:10px;display:grid;place-items:center;color:rgba(243,234,214,.25);font-size:11px;background:rgba(0,0,0,.15);flex-shrink:0}
-.table-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 4px}
-.table-info .label{font-size:11px;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
-.table-info .count{font-size:22px;font-weight:900;color:var(--nation)}
-.table-info .round-label{font-size:10px;color:var(--mut)}
-
 .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:760px){.seats{grid-template-columns:repeat(2,1fr)}}
 .seat{background:#0a1c2c;border:1px solid var(--line);border-radius:14px;padding:10px;position:relative}
-.seat h3{margin:0 0 8px;font-size:13px;letter-spacing:1px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seat h3{margin:0 0 8px;font-size:13px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .seat h3 .pts{margin-left:auto;color:var(--nation);font-weight:800}
 .seat.win{border-color:var(--nation);box-shadow:0 0 0 1px var(--nation),0 0 22px rgba(242,177,52,.25)}
 .seat.active{border-color:var(--nature);box-shadow:0 0 0 2px var(--nature)}
@@ -92,177 +64,80 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:
 .seat .status.out{background:var(--econ);color:#fff}
 .seat .status.stayed{background:var(--nature);color:#04211d}
 
+/* ===== СТОЛ ===== */
+.table{
+  background:linear-gradient(135deg,rgba(20,40,30,.9),rgba(10,25,18,.95)),
+    repeating-linear-gradient(0deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px),
+    repeating-linear-gradient(90deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px);
+  border:3px solid #2a1f14;border-radius:16px;padding:18px;
+  box-shadow:var(--shadow),inset 0 0 30px rgba(0,0,0,.4);
+  position:relative;margin-bottom:14px;
+}
+.table::before{content:"";position:absolute;inset:6px;border:1px solid rgba(243,234,214,.08);border-radius:10px;pointer-events:none}
+.community{display:flex;gap:10px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:6px 0}
+.community .slot{width:var(--tw);height:195px;border:2px dashed rgba(243,234,214,.2);border-radius:12px;
+  display:grid;place-items:center;color:rgba(243,234,214,.25);font-size:11px;background:rgba(0,0,0,.15)}
+.table-info{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;padding:0 4px}
+.table-info .label{font-size:11px;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
+.table-info .count{font-size:22px;font-weight:900;color:var(--nation)}
+.table-info .round-label{font-size:10px;color:var(--mut);text-align:right}
+
+/* ===== КАРТА (flexbox-структура, наложения невозможны) ===== */
 .tiles{display:flex;gap:6px;flex-wrap:wrap}
-
-/* ===== КАРТА — ТОЧНОЕ ПОЗИЦИОНИРОВАНИЕ ===== */
 .tile{
-  position:relative;
-  width:var(--tw);
-  height:195px;
-  background:#f5edd6;
-  border-radius:14px;
-  box-shadow:0 6px 16px rgba(0,0,0,.35);
-  overflow:hidden;
-  flex-shrink:0;
-  user-select:none;
-  background-image:
-    radial-gradient(circle at 50% 50%, transparent 0, transparent 18px, rgba(0,0,0,.04) 18px, rgba(0,0,0,.04) 19px),
-    radial-gradient(circle at 50% 50%, transparent 0, transparent 36px, rgba(0,0,0,.04) 36px, rgba(0,0,0,.04) 37px),
-    radial-gradient(circle at 50% 50%, transparent 0, transparent 54px, rgba(0,0,0,.04) 54px, rgba(0,0,0,.04) 55px),
-    radial-gradient(circle at 50% 50%, transparent 0, transparent 72px, rgba(0,0,0,.04) 72px, rgba(0,0,0,.04) 73px),
-    radial-gradient(circle at 50% 50%, transparent 0, transparent 90px, rgba(0,0,0,.04) 90px, rgba(0,0,0,.04) 91px),
-    #f5edd6;
+  position:relative;width:var(--tw);height:195px;color:var(--cream);
+  background:linear-gradient(165deg,#f7f0df,#e6dcc4);
+  border-radius:12px;box-shadow:0 8px 18px rgba(0,0,0,.35);
+  transition:transform .18s,filter .18s;user-select:none;overflow:hidden;flex-shrink:0;
 }
-
-/* Шестиугольник ранга — ПРАВЫЙ ВЕРХНИЙ УГОЛ */
+.tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--c);z-index:2}
+.tile .topo{position:absolute;inset:0;opacity:.5;
+  background:repeating-radial-gradient(circle at 18% 12%,rgba(0,0,0,.06) 0 1px,transparent 1px 15px)}
 .tile .rank{
-  position:absolute;
-  top:10px;
-  right:10px;
-  width:30px;
-  height:34px;
-  display:grid;
-  place-items:center;
-  font-weight:900;
-  font-size:14px;
-  color:#fff;
-  background:var(--c);
-  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
-  z-index:3;
-  text-shadow:0 1px 2px rgba(0,0,0,.3);
+  position:absolute;top:6px;right:7px;width:28px;height:32px;display:grid;place-items:center;
+  font-weight:900;font-size:15px;color:#fff;background:var(--c);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);z-index:3;
 }
+.tile .emb{position:absolute;top:6px;left:7px;width:26px;height:30px;color:var(--cd);opacity:.85;z-index:3}
+.tile .crown{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:20px;height:20px;color:var(--nation);z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.tile.rank-11 .crown{color:#a06a20}
+.tile.rank-12 .crown{color:#8a8a8a}
+.tile.rank-13 .crown{color:#c9a000}
+.tile .body{padding:34px 10px 26px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tile .glyph{width:50px;height:50px;color:var(--cd)}
+.tile .nm{font-size:12px;font-weight:800;text-align:center;line-height:1.15;color:#12212e}
+.tile .met{font-size:10px;font-weight:700;color:#fff;background:var(--cd);border-radius:999px;padding:3px 8px}
+.tile .sfp{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:8px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:#fff;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 
-/* Эмблема масти — ЛЕВЫЙ ВЕРХНИЙ УГОЛ */
-.tile .emb{
-  position:absolute;
-  top:10px;
-  left:10px;
-  width:30px;
-  height:34px;
-  color:var(--cd);
-  opacity:.85;
-  z-index:3;
-}
+/* ===== РУБАШКА (silver-глобус, центрирован) ===== */
+.tile.back{background:linear-gradient(145deg,#1e2e3e 0%,#0f1a24 40%,#1a2a38 70%,#0a141c 100%);border:2px solid #2c3c4c;box-shadow:inset 0 0 24px rgba(0,0,0,.5)}
+.tile.back .topo,.tile.back .rank,.tile.back .emb,.tile.back .crown,.tile.back .body,.tile.back .sfp,.tile.back::after{display:none}
+.tile.back::before{content:"";position:absolute;inset:8px;border:1px solid rgba(180,190,200,.18);border-radius:7px}
+.tile.back .rose{position:absolute;inset:0;display:grid;place-items:center}
+.tile.back .rose svg{width:64px;height:64px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 
-/* Значок главной карты — ЦЕНТР СВЕРХУ */
-.tile .crown{
-  position:absolute;
-  top:12px;
-  left:50%;
-  transform:translateX(-50%);
-  width:20px;
-  height:20px;
-  z-index:4;
-  opacity:.85;
-}
-.tile.rank-11 .crown{color:#cd7f32}
-.tile.rank-12 .crown{color:#c0c0c0}
-.tile.rank-13 .crown{color:#ffd700}
-
-/* Большая иконка объекта — ЦЕНТР */
-.tile .glyph{
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-65%);
-  width:60px;
-  height:60px;
-  color:var(--cd);
-  z-index:3;
-}
-
-/* Название объекта */
-.tile .nm{
-  position:absolute;
-  top:58%;
-  left:50%;
-  transform:translateX(-50%);
-  width:90%;
-  text-align:center;
-  font-size:12px;
-  font-weight:800;
-  color:#1a1a1a;
-  line-height:1.15;
-  z-index:3;
-}
-
-/* Овал с метрикой */
-.tile .met{
-  position:absolute;
-  top:68%;
-  left:50%;
-  transform:translateX(-50%);
-  font-size:10px;
-  font-weight:700;
-  color:#fff;
-  background:var(--cd);
-  border-radius:999px;
-  padding:3px 8px;
-  white-space:nowrap;
-  z-index:3;
-}
-
-/* Название масти — ВНУТРИ ПОЛОСЫ */
-.tile .sfp{
-  position:absolute;
-  bottom:0;
-  left:0;
-  right:0;
-  height:22px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:8px;
-  font-weight:700;
-  letter-spacing:2px;
-  text-transform:uppercase;
-  color:#fff;
-  text-shadow:0 1px 2px rgba(0,0,0,.5);
-  z-index:4;
-}
-
-/* Цветная полоса внизу */
-.tile::after{
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  height:22px;
-  background:var(--c);
-  z-index:3;
-}
-
-/* ===== РУБАШКА ===== */
-.tile.back{
-  background:linear-gradient(145deg,#1e2e3e 0%,#0f1a24 40%,#1a2a38 70%,#0a141c 100%);
-  border:2px solid #2c3c4c;
-  border-radius:14px;
-  display:grid;
-  place-items:center;
-  box-shadow:inset 0 0 30px rgba(0,0,0,.5);
-}
-.tile.back .back-globe{
-  width:72px;
-  height:72px;
-  opacity:.9;
-  filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));
-}
-.tile.back .back-pattern{
-  position:absolute;
-  inset:10px;
-  border:1px solid rgba(180,190,200,.15);
-  border-radius:8px;
-  background:
-    repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(180,190,200,.06) 8px,rgba(180,190,200,.06) 9px),
-    repeating-linear-gradient(-45deg,transparent,transparent 8px,rgba(180,190,200,.06) 8px,rgba(180,190,200,.06) 9px);
-}
+/* ===== МАЛЕНЬКАЯ КАРТА (общие на столе, мобилка) — тоже flexbox ===== */
+.tile.mini{width:84px;height:124px;border-radius:10px}
+.tile.mini .rank{width:20px;height:23px;font-size:11px;top:4px;right:5px}
+.tile.mini .emb{width:18px;height:21px;top:4px;left:5px}
+.tile.mini .crown{width:13px;height:13px;top:4px}
+.tile.mini .body{padding:28px 4px 18px;gap:3px}
+.tile.mini .glyph{width:30px;height:30px}
+.tile.mini .nm{font-size:8px;line-height:1.1}
+.tile.mini .met{font-size:7px;padding:2px 5px}
+.tile.mini .sfp{font-size:5px;letter-spacing:1px;bottom:3px}
+.tile.mini::after{height:14px}
+.tile.mini .rose svg{width:40px;height:40px}
+.tile.mini.back::before{inset:5px}
 
 .you{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
 .you .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .you .head h3{margin:0;font-size:14px;letter-spacing:2px;text-transform:uppercase}
 .hint{font-size:12px;color:var(--mut)}
+.hint b{color:var(--nature)}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
 aside{display:flex;flex-direction:column;gap:14px}
 .card{background:linear-gradient(180deg,#0f2c47,#0a1c2c);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
 .card h4{margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mut)}
@@ -281,107 +156,118 @@ aside{display:flex;flex-direction:column;gap:14px}
 .log p.w{border-left-color:var(--nation)}
 .log p b{color:#fff}
 
-/* МОДАЛКИ */
-.modal{position:fixed;inset:0;background:rgba(4,12,20,.85);display:none;place-items:center;z-index:100;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(4,12,20,.78);display:none;place-items:center;z-index:50;padding:16px}
 .modal.on{display:grid}
-.modal .box{max-width:900px;width:100%;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#0f2c47,#0a1a2a);border:1px solid #2c5c86;border-radius:20px;padding:20px;box-shadow:var(--shadow);position:relative}
-.modal h2{margin:0 0 16px;font-size:20px;letter-spacing:2px;color:var(--cream)}
-.modal .close-btn{position:absolute;top:16px;right:16px;background:#ef6d55;color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:14px}
-.combo-grid{display:grid;gap:10px}
-.combo-item{background:#0a1c2c;border:1px solid var(--line);border-radius:10px;padding:12px}
-.combo-item h4{color:var(--nation);margin:0 0 6px;font-size:14px}
-.combo-item p{color:var(--mut);margin:0;font-size:12px}
-.atlas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.atlas-item{background:#0a1c2c;border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;transition:.2s}
-.atlas-item:hover{background:#12314b;transform:translateY(-2px)}
-.atlas-item .sphere-name{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
-.atlas-item .card-name{font-size:13px;font-weight:700;color:var(--cream);margin:4px 0}
-.atlas-item .card-metric{font-size:11px;color:var(--mut)}
+.modal .box{max-width:1040px;width:100%;max-height:88vh;overflow:auto;background:linear-gradient(180deg,#0f2c47,#0a1a2a);
+  border:1px solid #2c5c86;border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 4px;letter-spacing:3px;font-size:20px}
+.modal .x{float:right}
+.rules{font-size:13.5px;line-height:1.6}
+.rules h5{margin:16px 0 6px;color:var(--nation);letter-spacing:1px;text-transform:uppercase;font-size:12px}
+.rules table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.rules td,.rules th{border-bottom:1px solid #1d4266;padding:6px 8px;text-align:left}
+.rules th{color:var(--mut);font-weight:600}
+.atlas{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.ladder h5{margin:0 0 8px;font-size:13px;letter-spacing:1px;display:flex;gap:8px;align-items:center}
+.ladder ol{margin:0;padding:0;list-style:none;font-size:12px}
+.ladder li{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer}
+.ladder li:hover{background:#12314b}
+.ladder li .r{width:20px;height:22px;display:grid;place-items:center;font-weight:800;font-size:11px;color:#04211d;
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c)}
+.ladder li .n{flex:1;color:var(--cream)}
+.ladder li .m{color:var(--mut);font-size:10.5px}
+.factbox{margin-top:10px;font-size:12.5px;background:#0a1c2c;border-left:3px solid var(--nature);padding:9px 11px;border-radius:10px;min-height:44px}
 
-@media(max-width:1000px){main{grid-template-columns:1fr}.seats{grid-template-columns:repeat(2,1fr)}}
+footer{margin-top:14px;font-size:11.5px;color:#5f7c96;text-align:center}
+
+/* ===== ЭКРАН МЕНЮ / КОМНАТЫ ===== */
+.screen{display:none;min-height:80vh;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px 16px}
+.screen.on{display:flex}
+.screen h1{font-size:34px;letter-spacing:5px;margin:0}
+.screen .sub{color:var(--mut);letter-spacing:2px;font-size:13px}
+.big-btn{padding:16px 34px;font-size:16px;font-weight:800;border:none;border-radius:14px;cursor:pointer;width:300px;transition:.15s}
+.big-btn:hover{transform:translateY(-2px)}
+.big-btn.prim{background:linear-gradient(180deg,#25c3ae,#128b7c);color:#04211d}
+.big-btn.sec{background:linear-gradient(180deg,#17405f,#12314b);color:var(--cream);border:1px solid #2c5c86}
+#qrcode{background:#fff;padding:14px;border-radius:14px}
+.code{font-size:20px;font-weight:900;color:var(--nation);letter-spacing:3px;user-select:all}
+.status{color:var(--mut);font-size:13px;min-height:18px;text-align:center}
+.plist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ptag{background:#0a1c2e;border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:13px}
+.ptag.bot{opacity:.55}
+.ptag.me{border-color:var(--nature)}
+
 @media(max-width:768px){
   .wrap{padding:8px}
   header.top{padding:8px 10px;gap:8px}
-  .logo h1{font-size:18px}
-  .logo svg{width:32px;height:32px}
-  .chip{padding:4px 8px;font-size:10px}
-  .btn{padding:6px 10px;font-size:11px}
+  .logo h1{font-size:17px;letter-spacing:2px}
+  .logo small{font-size:8px}
+  .logo svg{width:30px;height:30px}
+  .chip{padding:4px 9px;font-size:10px}
+  .chip b{font-size:13px}
+  .btn{padding:7px 10px;font-size:11px}
   main{gap:8px;margin-top:8px}
   .board{padding:8px}
-  .table{padding:12px;margin-bottom:8px}
-  .community{min-height:110px;gap:6px}
-  .community .slot,.community .tile{width:56px;height:82px}
-  .community .tile .glyph{width:28px;height:28px}
-  .community .tile .nm{font-size:7px}
-  .community .tile .met{font-size:6px;padding:2px 5px}
-  .community .tile .rank{width:22px;height:26px;font-size:11px}
-  .community .tile .emb{width:22px;height:26px}
-  .community .tile .sfp{font-size:5px;height:12px;letter-spacing:1px}
-  .community .tile::after{height:12px}
-  .community .tile .crown{width:14px;height:14px}
-  .seats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .table{padding:10px;margin-bottom:8px}
+  .community .slot{width:84px;height:124px}
+  .seats{gap:8px}
   .seat{padding:6px}
-  .seat h3{font-size:11px;margin-bottom:4px}
-  .seat .status{font-size:7px;padding:1px 5px;top:-6px;right:6px}
+  .seat h3{font-size:11px}
+  .seat .status{font-size:7px;top:-6px;right:6px}
   .seat .tiles{gap:3px}
-  .seat .combo{font-size:9px;margin-top:4px}
-  .seat .tile{width:60px;height:90px}
-  .seat .tile .glyph{width:30px;height:30px}
-  .seat .tile .nm{font-size:7px}
-  .seat .tile .met{font-size:6px;padding:2px 4px}
-  .seat .tile .rank{width:22px;height:26px;font-size:11px}
-  .seat .tile .emb{width:22px;height:26px}
-  .seat .tile .sfp{font-size:5px;height:12px;letter-spacing:1px}
-  .seat .tile::after{height:12px}
-  .seat .tile .crown{width:14px;height:14px}
-  .seat .tile .back-globe{width:32px;height:32px}
+  .seat .tile{width:60px;height:88px;border-radius:8px}
+  .seat .tile .rank{width:16px;height:19px;font-size:10px;top:3px;right:4px}
+  .seat .tile .emb{width:14px;height:16px;top:3px;left:4px}
+  .seat .tile .crown{width:10px;height:10px;top:3px}
+  .seat .tile .body{padding:22px 3px 14px;gap:2px}
+  .seat .tile .glyph{width:22px;height:22px}
+  .seat .tile .nm{font-size:6.5px}
+  .seat .tile .met{font-size:5.5px;padding:1px 4px}
+  .seat .tile .sfp{font-size:4.5px;bottom:2px;letter-spacing:.5px}
+  .seat .tile::after{height:11px}
+  .seat .tile.back .rose svg{width:30px;height:30px}
+  .seat .tile.back::before{inset:4px}
+  .combo{font-size:9px}
   .you{margin-top:8px;padding-top:8px}
   .you .head h3{font-size:12px}
   .hint{font-size:10px}
-  .you .tile{width:80px;height:120px}
-  .you .tile .glyph{width:40px;height:40px}
-  .you .tile .nm{font-size:9px}
-  .you .tile .met{font-size:8px;padding:3px 6px}
-  .you .tile .rank{width:26px;height:30px;font-size:13px}
-  .you .tile .emb{width:26px;height:30px}
-  .you .tile .sfp{font-size:6px;height:14px}
-  .you .tile::after{height:14px}
-  .you .tile .crown{width:16px;height:16px}
-  .you .tile .back-globe{width:44px;height:44px}
   .controls{gap:6px}
-  .controls .btn{flex:1;min-width:0;padding:8px 6px;font-size:11px;text-align:center}
+  .controls .btn{flex:1;min-width:0;padding:10px 6px;font-size:12px;text-align:center}
   aside{gap:8px}
   .card{padding:10px}
-  .card h4{font-size:10px;margin-bottom:6px}
-  .score li{font-size:11px;padding:4px 0}
-  .legend{font-size:10px}
-  .legend div{gap:4px}
-  .log{max-height:180px;font-size:11px}
-  .log p{padding:5px 7px;font-size:11px}
+  .log{max-height:160px;font-size:11px}
+  .big-btn{width:100%;max-width:320px}
 }
 </style>
 </head>
 <body>
 
-<div id="menuScreen" class="menu">
-  <div class="logo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><path d="m12 4 2 6-2 10-2-10z" fill="currentColor" stroke="none" opacity=".55"/></svg>
-    <div><h1>ГЕОСФЕРА</h1><small class="subtitle">карточная игра · 8 класс</small></div>
+<!-- ЭКРАН 1: МЕНЮ -->
+<div class="screen on" id="scrMenu">
+  <div class="logo" style="flex-direction:column;text-align:center">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="width:56px;height:56px;color:var(--nation)"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><path d="m12 4 2 6-2 10-2-10z" fill="currentColor" stroke="none" opacity=".55"/></svg>
+    <h1>ГЕОСФЕРА</h1>
+    <div class="sub">КАРТОЧНАЯ ИГРА · ГЕОГРАФИЯ · 8 КЛАСС</div>
   </div>
-  <button class="menu-btn prim" id="btnCreate">Создать комнату</button>
-  <button class="menu-btn sec" id="btnJoin">Присоединиться по коду</button>
+  <button class="big-btn prim" id="btnHost">Создать комнату</button>
+  <button class="big-btn sec" id="btnJoin">Присоединиться по коду</button>
+  <button class="big-btn sec" id="btnSolo">Играть с ботами (без сети)</button>
+  <div class="status" id="menuStatus"></div>
 </div>
 
-<div id="roomScreen" class="room">
-  <h2>Комната создана</h2>
+<!-- ЭКРАН 2: ОЖИДАНИЕ КОМНАТЫ (для хоста) -->
+<div class="screen" id="scrRoom">
+  <h2 style="letter-spacing:3px">КОМНАТА</h2>
   <div id="qrcode"></div>
-  <div class="room-id" id="roomId">—</div>
-  <div class="room-info">Отсканируйте QR-код камерой телефона<br>или введите код ниже</div>
-  <div class="players-list" id="playersList"></div>
-  <button class="menu-btn prim" id="btnStart" style="display:none">Начать игру</button>
+  <div>Код комнаты: <span class="code" id="roomCode">—</span></div>
+  <div class="sub">Дети сканируют QR камерой телефона — игра откроется сама</div>
+  <div class="plist" id="plist"></div>
+  <div class="status" id="roomStatus"></div>
+  <button class="big-btn prim" id="btnGo">Начать игру</button>
 </div>
 
-<div class="wrap" id="gameScreen" style="display:none">
+<!-- ЭКРАН 3: ИГРА -->
+<div class="wrap" id="scrGame" style="display:none">
 <header class="top">
   <div class="logo">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><path d="m12 4 2 6-2 10-2-10z" fill="currentColor" stroke="none" opacity=".55"/></svg>
@@ -389,9 +275,10 @@ aside{display:flex;flex-direction:column;gap:14px}
   </div>
   <div class="hstat">
     <div class="chip">Раунд <b id="roundN">1</b>/<span id="roundMax">5</span></div>
-    <div class="chip">Фаза <b id="phaseN">Раздача</b></div>
-    <button class="btn" id="btnCombos">Комбинации</button>
-    <button class="btn" id="btnAtlas">Все карты</button>
+    <div class="chip">Фаза <b id="phaseN">—</b></div>
+    <button class="btn" id="bRules">Правила</button>
+    <button class="btn" id="bCombos">Комбинации</button>
+    <button class="btn" id="bAtlas">Все карты</button>
   </div>
 </header>
 
@@ -400,20 +287,15 @@ aside{display:flex;flex-direction:column;gap:14px}
     <div class="table">
       <div class="table-info">
         <div>
-          <div class="label">Общие карты</div>
+          <div class="label">Карты на столе</div>
           <div class="count"><span id="commCount">0</span> / 4</div>
         </div>
-        <div style="text-align:right">
-          <div class="round-label" id="roundLabel">Ожидание...</div>
-          <div class="round-label" id="voteLabel"></div>
+        <div class="round-label">
+          <div id="roundLabel">—</div>
+          <div id="voteLabel"></div>
         </div>
       </div>
-      <div class="community" id="community">
-        <div class="slot">1</div>
-        <div class="slot">2</div>
-        <div class="slot">3</div>
-        <div class="slot">4</div>
-      </div>
+      <div class="community" id="community"></div>
     </div>
 
     <div class="seats" id="seats"></div>
@@ -433,41 +315,59 @@ aside{display:flex;flex-direction:column;gap:14px}
   </section>
 
   <aside>
-    <div class="card">
-      <h4>Счёт</h4>
-      <div class="score" id="scores"></div>
-    </div>
-    <div class="card">
-      <h4>Старшинство сфер</h4>
-      <div class="legend" id="legend"></div>
-    </div>
-    <div class="card">
-      <h4>Хроника раунда</h4>
-      <div class="log" id="log"></div>
-    </div>
+    <div class="card"><h4>Счёт</h4><div class="score" id="scores"></div></div>
+    <div class="card"><h4>Старшинство сфер</h4><div class="legend" id="legend"></div></div>
+    <div class="card"><h4>Хроника раунда</h4><div class="log" id="log"></div></div>
   </aside>
 </main>
+<footer>Ранг 1→13 внутри сферы = реальный измеримый показатель. Победитель забирает сумму рангов своей комбинации.</footer>
 </div>
 
-<!-- МОДАЛКА КОМБИНАЦИЙ -->
-<div class="modal" id="modalCombos">
-  <div class="box">
-    <button class="close-btn" onclick="$('#modalCombos').classList.remove('on')">✕</button>
-    <h2>Комбинации карт</h2>
-    <div class="combo-grid" id="comboList"></div>
+<!-- МОДАЛКИ -->
+<div class="modal" id="mRules"><div class="box">
+  <button class="btn x" data-close>Закрыть</button>
+  <h2>ПРАВИЛА «ГЕОСФЕРЫ»</h2>
+  <div class="rules">
+    <h5>Колода</h5>
+    52 карты: 4 сферы × 13 рангов. Старшинство внутри сферы задаётся реальной величиной.
+    <h5>Главные карты</h5>
+    11 — Исследователь (бронза), 12 — Первооткрыватель (серебро), 13 — Легенда (золото).
+    <h5>Ход раунда</h5>
+    1) Каждому — <b>2 карты</b>. 2) <b>Голосование 1</b> (на столе пусто): остаться или выйти. 3) Выкладывается 1-я общая карта. 4) Голосование 2 → 2-я карта. 5) Голосование 3 → 3-я карта. 6) Голосование 4 → 4-я карта. 7) <b>Голосование 5</b> → вскрываются все. 8) Комбинация = лучшие 4 из 6 карт (2 свои + 4 общие).
+    <h5>Победа</h5>
+    Сильнейшая комбинация выигрывает. Очки = <b>20 + сумма рангов 4 карт комбинации</b>. Раунд досрочно завершается, если остался один игрок (+20). Матч — 5 раундов.
+    <h5>Комбинации</h5>
+    <table><tr><th>Очки</th><th>Название</th><th>Что это</th></tr>
+      <tr><td>100</td><td>Атлас сфер мира</td><td>4 одного ранга + карта рангом ниже</td></tr>
+      <tr><td>80</td><td>Атлас сфер</td><td>4 одного ранга</td></tr>
+      <tr><td>60</td><td>Шёлковый путь</td><td>4 подряд по рангу одной сферы</td></tr>
+      <tr><td>45</td><td>Путь</td><td>4 одной сферы</td></tr>
+      <tr><td>35</td><td>Траектория</td><td>4 подряд по рангу</td></tr>
+      <tr><td>25</td><td>Тройка</td><td>3 одного ранга</td></tr>
+      <tr><td>15</td><td>Две пары</td><td>2 пары</td></tr>
+      <tr><td>8</td><td>Пара</td><td>2 одного ранга</td></tr>
+      <tr><td>4</td><td>Ориентир</td><td>старшая карта</td></tr>
+    </table>
+    <h5>При равенстве</h5>Стихия &gt; Народ &gt; Дух &gt; Хозяйство.
   </div>
-</div>
+</div></div>
 
-<!-- МОДАЛКА АТЛАСА КАРТ -->
-<div class="modal" id="modalAtlas">
-  <div class="box">
-    <button class="close-btn" onclick="$('#modalAtlas').classList.remove('on')">✕</button>
-    <h2>Все карты (52 штуки)</h2>
-    <div class="atlas-grid" id="atlasList"></div>
-  </div>
-</div>
+<div class="modal" id="mCombos"><div class="box">
+  <button class="btn x" data-close>Закрыть</button>
+  <h2>КОМБИНАЦИИ</h2>
+  <div class="rules" id="comboList"></div>
+</div></div>
+
+<div class="modal" id="mAtlas"><div class="box">
+  <button class="btn x" data-close>Закрыть</button>
+  <h2>АТЛАС СФЕР · 52 КАРТЫ</h2>
+  <div class="rules" style="color:var(--mut);font-size:12px">Нажмите на строку — факт о карте.</div>
+  <div class="atlas" id="atlas"></div>
+  <div class="factbox" id="fact">Факт появится здесь.</div>
+</div></div>
 
 <script>
+/* ================= ДАННЫЕ ================= */
 const HEX='M12 2.5 3.8 7.25V16.75L12 21.5 20.2 16.75V7.25Z';
 const EMB={
   nature:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M7.6 15.2 11 9.4l2 3.2 1.4-2 2 4.6z"/><path d="M6.6 17.6c1.4-1.1 2.8.9 4.2 0s2.8-1.1 4.2 0"/><circle cx="12" cy="6.6" r="1.5"/></svg>`,
@@ -492,7 +392,7 @@ const IC={
   coral:`<path d="M12 20v-6m0 0-3.4-3.4M12 14l3.4-3.4M12 14V9"/><circle cx="12" cy="7" r="1.6"/><circle cx="8" cy="9.6" r="1.3"/><circle cx="16" cy="9.6" r="1.3"/><path d="M3 20.5c2-1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0"/>`,
   waves:`<path d="M2 7c3-3 6 3 9 0s6-3 9 0"/><path d="M2 12c3-3 6 3 9 0s6-3 9 0"/><path d="M2 17c3-3 6 3 9 0s6-3 9 0"/>`,
   shield:`<path d="M12 3.2 19.6 6v6.2c0 4-3.6 6.8-7.6 8.6-4-1.8-7.6-4.6-7.6-8.6V6z"/><path d="M4.8 9.4h14.4M5.6 13.6h12.8"/>`,
-  isles:`<circle cx="12" cy="7.6" r="3.4"/><path d="M3.6 14.4c2 2 4-1 6 1s4.6 1 6.4-1 4.4.6 4.4.6"/><path d="M6 19.4c3.4 1.2 8.6 1.2 12 0"/>`,
+  isles:`<circle cx="12" cy="7.6" r="3.4"/><path d="M3.6 14.4c2 2 4-1 6 1s4.6 1 6.4-1"/><path d="M6 19.4c3.4 1.2 8.6 1.2 12 0"/>`,
   birch:`<path d="M12 21V5"/><path d="M12 8c-2.2 0-3.4-1.2-3.4-3.2C10.8 4.8 12 6 12 8zM12 8c2.2 0 3.4-1.2 3.4-3.2C13.2 4.8 12 6 12 8zM12 13.6c-2.2 0-3.4-1.2-3.4-3.2 2.2 0 3.4 1.2 3.4 3.2zM12 13.6c2.2 0 3.4-1.2 3.4-3.2-2.2 0-3.4 1.2-3.4 3.2z"/><path d="M5 21h14"/>`,
   leaf:`<path d="M20.4 3.6c-8.6 1-13.6 6-15 14 8.6-1 13.6-6 15-14z"/><path d="M5.4 17.6 20.4 3.6"/>`,
   delta:`<path d="M12 3.4v5.6"/><path d="M12 9c-3 2-5 5-6 9M12 9v12M12 9c3 2 5 5 6 9"/><path d="M4 21h16"/>`,
@@ -529,101 +429,83 @@ const IC={
   trophy:`<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 4H4v3a3 3 0 0 0 3 3M17 4h3v3a3 3 0 0 1-3 3"/>`,
   drop:`<path d="M12 2c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M9 13h6M12 10v6"/>`
 };
-const svg=(d,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const GLOBE=`<svg viewBox="0 0 100 100"><defs><radialGradient id="g1" cx="38%" cy="32%"><stop offset="0%" stop-color="#d8dde2"/><stop offset="45%" stop-color="#9aa4ad"/><stop offset="80%" stop-color="#5c666f"/><stop offset="100%" stop-color="#3a424a"/></radialGradient></defs><circle cx="50" cy="50" r="42" fill="url(#g1)" stroke="#2a323a" stroke-width="2"/><path d="M50 8 Q30 28 30 50 Q30 72 50 92 Q70 72 70 50 Q70 28 50 8" fill="none" stroke="#2a323a" stroke-width="1.4"/><ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="#2a323a" stroke-width="1.4"/><path d="M8 50 Q30 34 50 34 Q70 34 92 50 Q70 66 50 66 Q30 66 8 50" fill="none" stroke="#2a323a" stroke-width="1.1"/><line x1="50" y1="8" x2="50" y2="92" stroke="#2a323a" stroke-width="1.1"/><ellipse cx="50" cy="50" rx="20" ry="42" fill="none" stroke="#2a323a" stroke-width="1"/></svg>`;
 
 const TILES=[
-  {id:'baykal',s:'nature',r:1,n:'Озеро Байкал',m:'1642 м',ic:'lake'},
-  {id:'angel',s:'nature',r:2,n:'Водопад Анхель',m:'1054 м',ic:'fall'},
-  {id:'elbrus',s:'nature',r:3,n:'Гора Эльбрус',m:'5642 м',ic:'peak2'},
-  {id:'kilim',s:'nature',r:4,n:'Килиманджаро',m:'5895 м',ic:'volc'},
-  {id:'everest',s:'nature',r:5,n:'Джомолунгма',m:'8849 м',ic:'flag'},
-  {id:'amazon',s:'nature',r:6,n:'Река Амазонка',m:'6992 км',ic:'river'},
-  {id:'sahara',s:'nature',r:7,n:'Пустыня Сахара',m:'9,2 млн км²',ic:'dune'},
-  {id:'reef',s:'nature',r:8,n:'Б. Барьерный риф',m:'2300 км',ic:'coral'},
-  {id:'pacific',s:'nature',r:9,n:'Тихий океан',m:'178,7 млн км²',ic:'waves'},
-  {id:'antarctic',s:'nature',r:10,n:'Антарктида',m:'14,2 млн км²',ic:'glacier'},
-  {id:'mariana',s:'nature',r:11,n:'Марианская впадина',m:'10 994 м',ic:'trench',main:true},
-  {id:'earth',s:'nature',r:12,n:'Земля',m:'510 млн км²',ic:'globe',main:true},
-  {id:'universe',s:'nature',r:13,n:'Вселенная',m:'93 млрд св. лет',ic:'continent',main:true},
-  {id:'de',s:'nation',r:1,n:'Немцы',m:'≈85 млн',ic:'shield'},
-  {id:'jp',s:'nation',r:2,n:'Японцы',m:'≈124 млн',ic:'isles'},
-  {id:'ru',s:'nation',r:3,n:'Русские',m:'≈130 млн',ic:'birch'},
-  {id:'br',s:'nation',r:4,n:'Бразильцы',m:'≈213 млн',ic:'leaf'},
-  {id:'bn',s:'nation',r:5,n:'Бенгальцы',m:'≈272 млн',ic:'delta'},
-  {id:'ar',s:'nation',r:6,n:'Арабы',m:'≈450 млн',ic:'palm'},
-  {id:'hi',s:'nation',r:7,n:'Хиндустанцы',m:'≈600 млн',ic:'sail'},
-  {id:'ha',s:'nation',r:8,n:'Хань (китайцы)',m:'≈1,42 млрд',ic:'pagoda'},
-  {id:'in',s:'nation',r:9,n:'Индийцы',m:'≈1,45 млрд',ic:'feather'},
-  {id:'african',s:'nation',r:10,n:'Африканцы',m:'≈1,4 млрд',ic:'continent'},
-  {id:'asian',s:'nation',r:11,n:'Азиаты',m:'≈4,7 млрд',ic:'empire',main:true},
-  {id:'humanity',s:'nation',r:12,n:'Человечество',m:'≈8 млрд',ic:'globe',main:true},
-  {id:'ancestors',s:'nation',r:13,n:'Предки',m:'100+ млрд',ic:'crown',main:true},
-  {id:'zro',s:'faith',r:1,n:'Зороастризм',m:'≈120 тыс.',ic:'flame'},
-  {id:'jai',s:'faith',r:2,n:'Джайнизм',m:'≈4,7 млн',ic:'lotus'},
-  {id:'jud',s:'faith',r:3,n:'Иудаизм',m:'≈15,7 млн',ic:'star6'},
-  {id:'sik',s:'faith',r:4,n:'Сикхизм',m:'≈32 млн',ic:'chakram'},
-  {id:'tao',s:'faith',r:5,n:'Даосизм',m:'≈170 млн',ic:'yinyang'},
-  {id:'bud',s:'faith',r:6,n:'Буддизм',m:'≈535 млн',ic:'wheel'},
-  {id:'hin',s:'faith',r:7,n:'Индуизм',m:'≈1,25 млрд',ic:'spiral'},
-  {id:'isl',s:'faith',r:8,n:'Ислам',m:'≈1,9 млрд',ic:'crescent'},
-  {id:'chr',s:'faith',r:9,n:'Христианство',m:'≈2,4 млрд',ic:'cross'},
-  {id:'abraham',s:'faith',r:10,n:'Авраамические',m:'≈5,5 млрд',ic:'star6'},
-  {id:'eastern',s:'faith',r:11,n:'Восточные',m:'≈2 млрд',ic:'wheel',main:true},
-  {id:'monotheism',s:'faith',r:12,n:'Монотеизм',m:'≈6 млрд',ic:'medal',main:true},
-  {id:'spirituality',s:'faith',r:13,n:'Духовность',m:'≈8 млрд',ic:'crown',main:true},
-  {id:'cocoa',s:'econ',r:1,n:'Какао-бобы',m:'≈15 млрд $',ic:'pod'},
-  {id:'coffee',s:'econ',r:2,n:'Кофе',m:'≈45 млрд $',ic:'bean'},
-  {id:'cotton',s:'econ',r:3,n:'Хлопок',m:'≈80 млрд $',ic:'boll'},
-  {id:'wheat',s:'econ',r:4,n:'Пшеница',m:'≈120 млрд $',ic:'wheat'},
-  {id:'rice',s:'econ',r:5,n:'Рис',m:'≈200 млрд $',ic:'rice'},
-  {id:'copper',s:'econ',r:6,n:'Медь',m:'≈250 млрд $',ic:'ingot'},
-  {id:'coal',s:'econ',r:7,n:'Уголь',m:'≈400 млрд $',ic:'coal'},
-  {id:'gas',s:'econ',r:8,n:'Природный газ',m:'≈600 млрд $',ic:'gas'},
-  {id:'oil',s:'econ',r:9,n:'Нефть',m:'≈2 трлн $',ic:'derrick'},
-  {id:'industry',s:'econ',r:10,n:'Промышленность',m:'≈15 трлн $',ic:'factory'},
-  {id:'trade',s:'econ',r:11,n:'Мировая торговля',m:'≈32 трлн $',ic:'globe',main:true},
-  {id:'gdp',s:'econ',r:12,n:'Мировой ВВП',m:'≈105 трлн $',ic:'medal',main:true},
-  {id:'wealth',s:'econ',r:13,n:'Мировое богатство',m:'≈450 трлн $',ic:'trophy',main:true}
+  {id:'baykal',s:'nature',r:1,n:'Озеро Байкал',m:'1642 м',ic:'lake',f:'Самое глубокое озеро Земли.'},
+  {id:'angel',s:'nature',r:2,n:'Водопад Анхель',m:'1054 м',ic:'fall',f:'Высочайший водопад мира.'},
+  {id:'elbrus',s:'nature',r:3,n:'Гора Эльбрус',m:'5642 м',ic:'peak2',f:'Высшая точка России и Европы.'},
+  {id:'kilim',s:'nature',r:4,n:'Килиманджаро',m:'5895 м',ic:'volc',f:'Высочайшая вершина Африки.'},
+  {id:'everest',s:'nature',r:5,n:'Джомолунгма',m:'8849 м',ic:'flag',f:'Высшая точка Земли.'},
+  {id:'amazon',s:'nature',r:6,n:'Река Амазонка',m:'6992 км',ic:'river',f:'Полноводнейшая река мира.'},
+  {id:'sahara',s:'nature',r:7,n:'Пустыня Сахара',m:'9,2 млн км²',ic:'dune',f:'Крупнейшая жаркая пустыня.'},
+  {id:'reef',s:'nature',r:8,n:'Б. Барьерный риф',m:'2300 км',ic:'coral',f:'Крупнейший живой объект планеты.'},
+  {id:'pacific',s:'nature',r:9,n:'Тихий океан',m:'178,7 млн км²',ic:'waves',f:'Больше всей суши Земли вместе.'},
+  {id:'antarctic',s:'nature',r:10,n:'Антарктида',m:'14,2 млн км²',ic:'glacier',f:'Самый холодный материк.'},
+  {id:'mariana',s:'nature',r:11,n:'Марианская впадина',m:'10 994 м',ic:'trench',f:'Глубочайшая точка океана.',main:true},
+  {id:'earth',s:'nature',r:12,n:'Земля',m:'510 млн км²',ic:'globe',f:'Наша планета.',main:true},
+  {id:'universe',s:'nature',r:13,n:'Вселенная',m:'93 млрд св. лет',ic:'continent',f:'Всё существующее пространство.',main:true},
+  {id:'de',s:'nation',r:1,n:'Немцы',m:'≈85 млн',ic:'shield',f:'Крупнейший народ Германии.'},
+  {id:'jp',s:'nation',r:2,n:'Японцы',m:'≈124 млн',ic:'isles',f:'Народ четырёх больших островов.'},
+  {id:'ru',s:'nation',r:3,n:'Русские',m:'≈130 млн',ic:'birch',f:'Крупнейший народ Европы.'},
+  {id:'br',s:'nation',r:4,n:'Бразильцы',m:'≈213 млн',ic:'leaf',f:'Нация-мозаика.'},
+  {id:'bn',s:'nation',r:5,n:'Бенгальцы',m:'≈272 млн',ic:'delta',f:'Народ дельты Ганга.'},
+  {id:'ar',s:'nation',r:6,n:'Арабы',m:'≈450 млн',ic:'palm',f:'Языковая общность.'},
+  {id:'hi',s:'nation',r:7,n:'Хиндустанцы',m:'≈600 млн',ic:'sail',f:'Народ долины Ганга.'},
+  {id:'ha',s:'nation',r:8,n:'Хань (китайцы)',m:'≈1,42 млрд',ic:'pagoda',f:'Самый многочисленный народ.'},
+  {id:'in',s:'nation',r:9,n:'Индийцы',m:'≈1,45 млрд',ic:'feather',f:'Самая населённая страна.'},
+  {id:'african',s:'nation',r:10,n:'Африканцы',m:'≈1,4 млрд',ic:'continent',f:'Население Африки.'},
+  {id:'asian',s:'nation',r:11,n:'Азиаты',m:'≈4,7 млрд',ic:'empire',f:'60% человечества.',main:true},
+  {id:'humanity',s:'nation',r:12,n:'Человечество',m:'≈8 млрд',ic:'globe',f:'Все люди планеты.',main:true},
+  {id:'ancestors',s:'nation',r:13,n:'Предки',m:'100+ млрд',ic:'crown',f:'Все люди, жившие на Земле.',main:true},
+  {id:'zro',s:'faith',r:1,n:'Зороастризм',m:'≈120 тыс.',ic:'flame',f:'Древняя религия Ирана.'},
+  {id:'jai',s:'faith',r:2,n:'Джайнизм',m:'≈4,7 млн',ic:'lotus',f:'Религия ненасилия.'},
+  {id:'jud',s:'faith',r:3,n:'Иудаизм',m:'≈15,7 млн',ic:'star6',f:'Первая монотеистическая религия.'},
+  {id:'sik',s:'faith',r:4,n:'Сикхизм',m:'≈32 млн',ic:'chakram',f:'Родился в Пенджабе.'},
+  {id:'tao',s:'faith',r:5,n:'Даосизм',m:'≈170 млн',ic:'yinyang',f:'Китайское учение о Дао.'},
+  {id:'bud',s:'faith',r:6,n:'Буддизм',m:'≈535 млн',ic:'wheel',f:'Учение Будды.'},
+  {id:'hin',s:'faith',r:7,n:'Индуизм',m:'≈1,25 млрд',ic:'spiral',f:'Древнейшая живая религия.'},
+  {id:'isl',s:'faith',r:8,n:'Ислам',m:'≈1,9 млрд',ic:'crescent',f:'Самая быстрорастущая религия.'},
+  {id:'chr',s:'faith',r:9,n:'Христианство',m:'≈2,4 млрд',ic:'cross',f:'Самая многочисленная религия.'},
+  {id:'abraham',s:'faith',r:10,n:'Авраамические',m:'≈5,5 млрд',ic:'star6',f:'Христианство + Ислам + Иудаизм.'},
+  {id:'eastern',s:'faith',r:11,n:'Восточные',m:'≈2 млрд',ic:'wheel',f:'Буддизм + Индуизм + Даосизм.',main:true},
+  {id:'monotheism',s:'faith',r:12,n:'Монотеизм',m:'≈6 млрд',ic:'medal',f:'Все религии одного Бога.',main:true},
+  {id:'spirituality',s:'faith',r:13,n:'Духовность',m:'≈8 млрд',ic:'crown',f:'Вера во что-то высшее.',main:true},
+  {id:'cocoa',s:'econ',r:1,n:'Какао-бобы',m:'≈15 млрд $',ic:'pod',f:'Пояс 10° к северу и югу от экватора.'},
+  {id:'coffee',s:'econ',r:2,n:'Кофе',m:'≈45 млрд $',ic:'bean',f:'«Кофейный пояс» тропиков.'},
+  {id:'cotton',s:'econ',r:3,n:'Хлопок',m:'≈80 млрд $',ic:'boll',f:'«Белое золото».'},
+  {id:'wheat',s:'econ',r:4,n:'Пшеница',m:'≈120 млрд $',ic:'wheat',f:'Главный хлеб планеты.'},
+  {id:'rice',s:'econ',r:5,n:'Рис',m:'≈200 млрд $',ic:'rice',f:'Кормит половину человечества.'},
+  {id:'copper',s:'econ',r:6,n:'Медь',m:'≈250 млрд $',ic:'ingot',f:'Металл электрификации.'},
+  {id:'coal',s:'econ',r:7,n:'Уголь',m:'≈400 млрд $',ic:'coal',f:'Китай — половина мировой добычи.'},
+  {id:'gas',s:'econ',r:8,n:'Природный газ',m:'≈600 млрд $',ic:'gas',f:'Самый чистый ископаемый ресурс.'},
+  {id:'oil',s:'econ',r:9,n:'Нефть',m:'≈2 трлн $',ic:'derrick',f:'«Кровь» мировой экономики.'},
+  {id:'industry',s:'econ',r:10,n:'Промышленность',m:'≈15 трлн $',ic:'factory',f:'Вся мировая индустрия.'},
+  {id:'trade',s:'econ',r:11,n:'Мировая торговля',m:'≈32 трлн $',ic:'globe',f:'Международная торговля.',main:true},
+  {id:'gdp',s:'econ',r:12,n:'Мировой ВВП',m:'≈105 трлн $',ic:'medal',f:'Все товары и услуги планеты.',main:true},
+  {id:'wealth',s:'econ',r:13,n:'Мировое богатство',m:'≈450 трлн $',ic:'trophy',f:'Совокупность всех активов.',main:true}
 ];
 
 const LEVELS=[
-  {lv:0,name:'Ориентир',pts:4,desc:'Старшая карта'},
+  {lv:0,name:'Ориентир',pts:4,desc:'старшая карта'},
   {lv:1,name:'Пара',pts:8,desc:'2 карты одного ранга'},
   {lv:2,name:'Две пары',pts:15,desc:'2 пары разного ранга'},
   {lv:3,name:'Тройка',pts:25,desc:'3 карты одного ранга'},
   {lv:4,name:'Траектория',pts:35,desc:'4 карты подряд по рангу'},
   {lv:5,name:'Путь',pts:45,desc:'4 карты одной сферы'},
-  {lv:6,name:'Шёлковый путь',pts:60,desc:'4 карты подряд одной сферы'},
+  {lv:6,name:'Шёлковый путь',pts:60,desc:'4 подряд одной сферы'},
   {lv:7,name:'Атлас сфер',pts:80,desc:'4 карты одного ранга'},
-  {lv:8,name:'Атлас сфер мира',pts:100,desc:'4 карты одного ранга + 1 рангом ниже'}
+  {lv:8,name:'Атлас сфер мира',pts:100,desc:'4 одного ранга + карта рангом ниже'}
 ];
-const ROUNDS=5;
+const ROUNDS=5, COMM_MAX=4, VOTE_MAX=5;
 
 const $=(s,r=document)=>r.querySelector(s);
 const wt=t=>t.r*10+SPHERES[t.s].w;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const byId=id=>TILES.find(t=>t.id===id);
 
-function evaluate(tiles){
-  if(tiles.length<4) return {lv:0,key:[0],name:'Мало карт',pts:0,top:tiles[0]||null,desc:'—',cards:[]};
-  let bestLv=-1,bestKey=[],bestCards=[];
-  for(let i=0;i<tiles.length;i++){
-    for(let j=i+1;j<tiles.length;j++){
-      for(let k=j+1;k<tiles.length;k++){
-        for(let l=k+1;l<tiles.length;l++){
-          const four=[tiles[i],tiles[j],tiles[k],tiles[l]];
-          const result=evalFour(four);
-          if(compareKeys(result.key,bestKey)>0){
-            bestLv=result.lv;bestKey=result.key;bestCards=four;
-          }
-        }
-      }
-    }
-  }
-  const top=tiles.reduce((a,b)=>wt(b)>wt(a)?b:a);
-  let res={lv:bestLv,key:bestKey,name:LEVELS[bestLv].name,pts:LEVELS[bestLv].pts,top,desc:describe(bestLv,bestCards),cards:bestCards};
-  return checkAtlasWorld(tiles,res);
-}
-
+/* ================= ОЦЕНКА ================= */
 function evalFour(four){
   const cR={},cS={};
   four.forEach(t=>{cR[t.r]=(cR[t.r]||0)+1;cS[t.s]=(cS[t.s]||0)+1});
@@ -641,33 +523,21 @@ function evalFour(four){
   if(counts[0]===2) return {lv:1,key:[1,ranks[0],...weights]};
   return {lv:0,key:[0,...weights]};
 }
-
-function checkAtlasWorld(tiles,fourEval){
-  if(fourEval.lv===7){
-    const quadRank=fourEval.key[1];
-    const hasLower=tiles.some(t=>t.r===quadRank-1);
-    if(hasLower) return {lv:8,key:[8,quadRank,...fourEval.key.slice(2)],name:LEVELS[8].name,pts:LEVELS[8].pts,top:fourEval.top,desc:describe(8,fourEval.cards),cards:fourEval.cards};
-  }
-  return fourEval;
-}
-
 function compareKeys(a,b){
   const n=Math.max(a.length,b.length);
   for(let i=0;i<n;i++){const x=a[i]??-1,y=b[i]??-1;if(x!==y)return x-y}
   return 0;
 }
-
 function describe(lv,tiles){
   const s=n=>SPHERES[n].name;
-  const cR={};
-  tiles.forEach(t=>{cR[t.r]=(cR[t.r]||0)+1});
+  const cR={};tiles.forEach(t=>{cR[t.r]=(cR[t.r]||0)+1});
   const counts=Object.entries(cR).sort((a,b)=>b[1]-a[1]);
   const ranks=[...new Set(tiles.map(t=>t.r))].sort((a,b)=>a-b);
   switch(lv){
     case 8:{const r=counts[0][0];return `4 ранга ${r} + ранг ${r-1}`}
-    case 7:{const r=counts[0][0];return `4 ранга ${r}`}
+    case 7:{return `4 ранга ${counts[0][0]}`}
     case 6:{return `4 подряд ${ranks[0]}→${ranks[3]} сферы «${s(tiles[0].s)}»`}
-    case 5:{return `4 сферы «${s(tiles[0].s)}»`}
+    case 5:{return `4 карты сферы «${s(tiles[0].s)}»`}
     case 4:{return `4 подряд ${ranks[0]}→${ranks[3]}`}
     case 3:{return `3 ранга ${counts[0][0]}`}
     case 2:{return `пары ${counts[0][0]} и ${counts[1][0]}`}
@@ -675,420 +545,407 @@ function describe(lv,tiles){
     default:return `старшая — ${tiles.reduce((a,b)=>wt(b)>wt(a)?b:a).n}`;
   }
 }
-
-function beats(a,b){
-  if(a.lv!==b.lv)return a.lv>b.lv;
-  return compareKeys(a.key,b.key)>0;
-}
-
-// ===== МУЛЬТИПЛЕЕР =====
-let peer=null,conn=null,isHost=false,roomId='';
-const players=[];
-let myPlayerIndex=0;
-
-$('#btnCreate').onclick=()=>{
-  isHost=true;
-  roomId='geo-'+Math.random().toString(36).substr(2,6);
-  peer=new Peer(roomId);
-  peer.on('open',id=>{
-    $('#menuScreen').style.display='none';
-    $('#roomScreen').classList.add('on');
-    $('#roomId').textContent=id;
-    new QRCode(document.getElementById('qrcode'),{text:window.location.href.split('?')[0]+'?room='+id,width:200,height:200});
-    players.push({id:id,name:'Вы',isBot:false,isHost:true});
-    updatePlayersList();
-    for(let i=1;i<4;i++){
-      players.push({id:'bot'+i,name:['Экватор','Муссон','Таймыр'][i-1],isBot:true});
-    }
-    updatePlayersList();
-    $('#btnStart').style.display='block';
-  });
-  peer.on('connection',c=>{
-    conn=c;
-    conn.on('open',()=>{
-      conn.on('data',data=>handleData(data));
-    });
-  });
-  peer.on('error',err=>{
-    alert('Ошибка PeerJS: '+err.type);
-  });
-};
-
-$('#btnJoin').onclick=()=>{
-  const id=prompt('Введите ID комнаты:');
-  if(!id) return;
-  joinRoom(id);
-};
-
-function joinRoom(id){
-  roomId=id;
-  peer=new Peer();
-  peer.on('open',myId=>{
-    conn=peer.connect(roomId);
-    conn.on('open',()=>{
-      $('#menuScreen').style.display='none';
-      $('#gameScreen').style.display='block';
-      conn.send({type:'join',id:myId,name:'Игрок'});
-    });
-    conn.on('data',data=>{
-      if(data.type==='gameState'){
-        Object.assign(state,data.state);
-        render();
-      }
-    });
-  });
-  peer.on('error',err=>{
-    alert('Ошибка подключения: '+err.type);
-  });
-}
-
-$('#btnStart').onclick=()=>{
-  $('#roomScreen').classList.remove('on');
-  $('#gameScreen').style.display='block';
-  newRound();
-};
-
-function updatePlayersList(){
-  $('#playersList').innerHTML=players.map((p,i)=>
-    `<div class="player-tag ${p.isBot?'bot':''} ${i===0?'you':''}">${p.name}${p.isBot?' (бот)':''}</div>`
-  ).join('');
-}
-
-function handleData(data){
-  if(data.type==='join'){
-    const botIdx=players.findIndex(p=>p.isBot);
-    if(botIdx>=0){
-      players[botIdx]={id:data.id,name:data.name,isBot:false};
-    }
-    updatePlayersList();
+function evaluate(tiles){
+  if(tiles.length<4) return {lv:0,key:[0],name:'—',pts:0,top:tiles[0]||null,desc:'—',cards:tiles};
+  let bestLv=-1,bestKey=[],bestCards=[];
+  for(let i=0;i<tiles.length;i++)
+    for(let j=i+1;j<tiles.length;j++)
+      for(let k=j+1;k<tiles.length;k++)
+        for(let l=k+1;l<tiles.length;l++){
+          const four=[tiles[i],tiles[j],tiles[k],tiles[l]];
+          const r=evalFour(four);
+          if(compareKeys(r.key,bestKey)>0){bestLv=r.lv;bestKey=r.key;bestCards=four}
+        }
+  const top=tiles.reduce((a,b)=>wt(b)>wt(a)?b:a);
+  let res={lv:bestLv,key:bestKey,name:LEVELS[bestLv].name,pts:LEVELS[bestLv].pts,top,desc:describe(bestLv,bestCards),cards:bestCards};
+  if(res.lv===7){
+    const q=res.key[1];
+    if(tiles.some(t=>t.r===q-1)) res={lv:8,key:[8,q,...res.key.slice(2)],name:LEVELS[8].name,pts:100,top,desc:describe(8,res.cards),cards:res.cards};
   }
+  return res;
 }
+function beats(a,b){return a.lv!==b.lv?a.lv>b.lv:compareKeys(a.key,b.key)>0}
 
-const state={round:1,phase:'vote',deck:[],community:[],log:[],currentPlayer:0,voteRound:0,
-  seats:[{n:'Вы (штурман)',me:true,score:0,hand:[],folded:false,res:null,voted:false},
-         {n:'Экватор',score:0,hand:[],folded:false,res:null,voted:false,isBot:true},
-         {n:'Муссон',score:0,hand:[],folded:false,res:null,voted:false,isBot:true},
-         {n:'Таймыр',score:0,hand:[],folded:false,res:null,voted:false,isBot:true}]};
+/* ================= СОСТОЯНИЕ ================= */
+let ROLE='solo', MY=0; // MY — мой индекс за столом
+let peer=null, conns=[]; // хост: массив соединений клиентов
+const BOT_NAMES=['Экватор','Муссон','Таймыр'];
 
-function tileHTML(t,opt={}){
+const game={round:1,phase:'idle',deck:[],community:[],log:[],currentPlayer:0,voteRound:0,
+  seats:[
+    {name:'Вы',id:null,isBot:false,score:0,hand:[],folded:false,voted:false,res:null,win:false},
+    {name:BOT_NAMES[0],id:null,isBot:true,score:0,hand:[],folded:false,voted:false,res:null,win:false},
+    {name:BOT_NAMES[1],id:null,isBot:true,score:0,hand:[],folded:false,voted:false,res:null,win:false},
+    {name:BOT_NAMES[2],id:null,isBot:true,score:0,hand:[],folded:false,voted:false,res:null,win:false}
+  ]};
+
+function push(t,k=''){game.log.unshift({t,k});if(game.log.length>24)game.log.pop()}
+
+/* ================= РЕНДЕР ================= */
+function tileHTML(t,mini){
   const sp=SPHERES[t.s];
-  const isMain=t.main;
-  const crownSVG=isMain?`<div class="crown">${svg(IC.drop)}</div>`:'';
-  return `<div class="tile rank-${t.r} ${opt.cls||''}" data-sphere="${t.s}" ${opt.i!==undefined?`data-i="${opt.i}"`:''}
-    style="--c:${sp.hex};--cd:${sp.cd}">
+  const crown=t.main?`<div class="crown">${svg(IC.drop)}</div>`:'';
+  return `<div class="tile${mini?' mini':''} rank-${t.r}" data-sphere="${t.s}" style="--c:${sp.hex};--cd:${sp.cd}">
+    <div class="topo"></div>
     <div class="rank">${t.r}</div>
     <div class="emb">${EMB[t.s]}</div>
-    ${crownSVG}
-    <div class="glyph">${svg(IC[t.ic])}</div>
-    <div class="nm">${t.n}</div>
-    <div class="met">${t.m}</div>
+    ${crown}
+    <div class="body">
+      <div class="glyph">${svg(IC[t.ic])}</div>
+      <div class="nm">${t.n}</div>
+      <div class="met">${t.m}</div>
+    </div>
     <div class="sfp">${sp.name}</div>
   </div>`;
 }
-
-function backHTML(){
-  return `<div class="tile back">
-    <div class="back-pattern"></div>
-    <svg class="back-globe" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="sg" cx="40%" cy="35%">
-          <stop offset="0%" stop-color="#e8e8e8"/>
-          <stop offset="40%" stop-color="#b0b0b0"/>
-          <stop offset="75%" stop-color="#787878"/>
-          <stop offset="100%" stop-color="#484848"/>
-        </radialGradient>
-        <radialGradient id="sg2" cx="50%" cy="50%">
-          <stop offset="0%" stop-color="rgba(255,255,255,0.3)"/>
-          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
-        </radialGradient>
-      </defs>
-      <circle cx="50" cy="50" r="44" fill="url(#sg)" stroke="#2a2a2a" stroke-width="1.5"/>
-      <circle cx="50" cy="50" r="44" fill="url(#sg2)"/>
-      <path d="M50 6 Q28 28 28 50 Q28 72 50 94 Q72 72 72 50 Q72 28 50 6" fill="none" stroke="#2a2a2a" stroke-width="1.2"/>
-      <ellipse cx="50" cy="50" rx="44" ry="18" fill="none" stroke="#2a2a2a" stroke-width="1.2"/>
-      <path d="M6 50 Q28 32 50 32 Q72 32 94 50 Q72 68 50 68 Q28 68 6 50" fill="none" stroke="#2a2a2a" stroke-width="1"/>
-      <line x1="50" y1="6" x2="50" y2="94" stroke="#2a2a2a" stroke-width="0.8"/>
-      <ellipse cx="50" cy="50" rx="22" ry="44" fill="none" stroke="#2a2a2a" stroke-width="0.8"/>
-    </svg>
-  </div>`;
-}
+function backHTML(mini){return `<div class="tile back${mini?' mini':''}"><div class="rose">${GLOBE}</div></div>`}
 
 function render(){
-  $('#roundN').textContent=state.round;$('#roundMax').textContent=ROUNDS;
-  $('#phaseN').textContent={vote:'Голосование',reveal:'Вскрытие',over:'Итог'}[state.phase];
-  $('#commCount').textContent=state.community.length;
-  
-  const phaseText=state.phase==='vote'?`Голосование ${state.voteRound}/5`:state.phase==='reveal'?'Вскрытие!':'Итог';
-  $('#roundLabel').textContent=phaseText;
-  $('#voteLabel').textContent=state.community.length>0?`На столе: ${state.community.length} карт`:'';
-  
+  $('#roundN').textContent=game.round;$('#roundMax').textContent=ROUNDS;
+  $('#phaseN').textContent={idle:'—',vote:'Голосование',reveal:'Вскрытие',over:'Итог'}[game.phase];
+  $('#commCount').textContent=game.community.length;
+  $('#roundLabel').textContent=game.phase==='vote'?`Голосование ${game.voteRound}/${VOTE_MAX}`:game.phase==='reveal'?'Вскрытие!':game.phase==='over'?'Раунд завершён':'';
+  $('#voteLabel').textContent=game.community.length?`На столе: ${game.community.length}`:'';
+
   const comm=$('#community');
   comm.innerHTML='';
-  for(let i=0;i<4;i++){
-    if(i<state.community.length){
-      const div=document.createElement('div');
-      div.innerHTML=tileHTML(state.community[i]);
-      comm.appendChild(div.firstElementChild);
-    }else{
-      const slot=document.createElement('div');
-      slot.className='slot';slot.textContent=i+1;
-      comm.appendChild(slot);
+  for(let i=0;i<COMM_MAX;i++){
+    if(i<game.community.length){
+      const w=document.createElement('div');
+      w.innerHTML=tileHTML(game.community[i],false);
+      comm.appendChild(w.firstElementChild);
+    } else {
+      const s=document.createElement('div');
+      s.className='slot';s.textContent=i+1;
+      comm.appendChild(s);
     }
   }
-  
-  $('#seats').innerHTML=state.seats.map((s,i)=>{
-    const isActive=i===state.currentPlayer&&(state.phase==='vote');
-    let handHTML;
-    if(state.phase==='reveal'||state.phase==='over'){
-      handHTML=s.hand.map((t,j)=>tileHTML(t,{i:j})).join('');
-    }else{
-      handHTML=s.hand.map(()=>backHTML()).join('');
+
+  $('#seats').innerHTML=game.seats.map((s,i)=>{
+    const active=i===game.currentPlayer&&game.phase==='vote';
+    let hand;
+    if(game.phase==='reveal'||game.phase==='over'){
+      hand=s.hand.map(t=>tileHTML(t,true)).join('');
+    } else if(i===MY){
+      hand=s.hand.map(t=>tileHTML(t,true)).join('');
+    } else {
+      hand=s.hand.map(()=>backHTML(true)).join('');
     }
-    const combo=s.res?`<b>${s.res.name}</b> · ${s.res.desc}`:'';
-    let status='';
-    if(s.folded) status='<div class="status out">ВЫШЕЛ</div>';
-    else if(s.voted) status='<div class="status stayed">ОСТАЛСЯ</div>';
-    return `<div class="seat ${s.win?'win':''} ${isActive?'active':''} ${s.folded?'folded':''}">
-      ${status}
-      <h3><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${['#25c3ae','#f2b134','#a495ff','#ef6d55'][i]}"></span>${s.n}
-        <span class="pts">${s.score} очк.</span></h3>
-      <div class="tiles">${handHTML}</div>
-      <div class="combo">${combo}</div>
-    </div>`}).join('');
-  
-  const me=state.seats[0];
-  $('#myTiles').innerHTML=me.hand.map((t,i)=>tileHTML(t,{i})).join('');
-  const eval_=me.hand.length&&state.community.length>=1?evaluate([...me.hand,...state.community]):null;
-  $('#liveCombo').innerHTML=eval_&&eval_.lv>0?`Ваша комбинация: <b style="color:var(--nature)">${eval_.name}</b> · ${eval_.desc}`:'—';
-  
-  const isMyTurn=state.phase==='vote'&&state.currentPlayer===0&&!me.folded&&!me.voted;
-  $('#bStay').style.display=isMyTurn?'':'none';
-  $('#bFold').style.display=isMyTurn?'':'none';
-  $('#bNext').style.display=state.phase==='over'?'':'none';
-  
-  const max=Math.max(...state.seats.map(s=>s.score));
-  $('#scores').innerHTML='<ul>'+state.seats.map(s=>
-    `<li class="${s.me?'me':''} ${s.score===max?'lead':''}"><span class="dot"></span>${s.n}<span class="val">${s.score}</span></li>`).join('')+'</ul>';
-  
+    let st='';
+    if(s.folded) st='<div class="status out">ВЫШЕЛ</div>';
+    else if(s.voted&&game.phase==='vote') st='<div class="status stayed">ЖДЁТ</div>';
+    const cb=s.res?`<b>${s.res.name}</b> · ${s.res.desc}`:(game.phase==='vote'&&!s.folded&&!s.voted?'думает…':'');
+    return `<div class="seat ${s.win?'win':''} ${active?'active':''} ${s.folded?'folded':''}">
+      ${st}
+      <h3><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${['#25c3ae','#f2b134','#a495ff','#ef6d55'][i]}"></span>${s.name}${i===MY?' (вы)':''}
+        <span class="pts">${s.score}</span></h3>
+      <div class="tiles">${hand}</div>
+      <div class="combo">${cb}</div>
+    </div>`;
+  }).join('');
+
+  const me=game.seats[MY];
+  $('#myTiles').innerHTML=me.hand.map(t=>tileHTML(t,false)).join('');
+  const ev=me.hand.length&&game.community.length?evaluate([...me.hand,...game.community]):null;
+  $('#liveCombo').innerHTML=ev&&ev.lv>0?`Комбинация: <b>${ev.name}</b> · ${ev.desc}`:'—';
+
+  const myTurn=game.phase==='vote'&&game.currentPlayer===MY&&!me.folded&&!me.voted;
+  $('#bStay').style.display=myTurn?'':'none';
+  $('#bFold').style.display=myTurn?'':'none';
+  $('#bNext').style.display=game.phase==='over'?'':'none';
+
+  const mx=Math.max(...game.seats.map(s=>s.score));
+  $('#scores').innerHTML='<ul>'+game.seats.map(s=>
+    `<li class="${s.id===null&&s.name==='Вы'?'me':''} ${s.score===mx?'lead':''}"><span class="dot"></span>${s.name}<span class="val">${s.score}</span></li>`).join('')+'</ul>';
+
   $('#legend').innerHTML=Object.entries(SPHERES).sort((a,b)=>b[1].w-a[1].w).map(([k,v],i)=>
     `<div style="--c:${v.hex}"><i></i><b>${v.name}</b><span style="color:var(--mut);font-size:10px">${v.what}</span><span style="margin-left:auto;color:var(--mut);font-size:10px">вес ${4-i}</span></div>`).join('');
-  
-  $('#log').innerHTML=state.log.slice(0,10).map(l=>`<p class="${l.k||''}">${l.t}</p>`).join('');
+
+  $('#log').innerHTML=game.log.slice(0,14).map(l=>`<p class="${l.k}">${l.t}</p>`).join('');
 }
 
-const push=(t,k='')=>state.log.unshift({t,k});
-
-function newRound(){
-  state.deck=shuffle(TILES.map(t=>({...t})));
-  state.community=[];
-  state.phase='vote';
-  state.voteRound=1;
-  state.currentPlayer=0;
-  state.seats.forEach(s=>{s.hand=[];s.folded=false;s.res=null;s.voted=false;s.win=false});
-  
-  for(let i=0;i<2;i++) state.seats.forEach(s=>s.hand.push(state.deck.pop()));
-  
-  push(`<b>Раунд ${state.round}.</b> Раздано по 2 карты. Голосование 1/5 (без общих карт).`);
-  render();
-  
-  if(state.seats[0].isBot) setTimeout(botTurn,800);
+/* ================= ХОСТ: ЛОГИКА РАУНДА ================= */
+function startRound(){
+  game.deck=shuffle(TILES.map(t=>({...t})));
+  game.community=[];
+  game.voteRound=1;
+  game.currentPlayer=0;
+  game.seats.forEach(s=>{s.hand=[];s.folded=false;s.voted=false;s.res=null;s.win=false});
+  for(let i=0;i<2;i++) game.seats.forEach(s=>s.hand.push(game.deck.pop()));
+  push(`<b>Раунд ${game.round}.</b> По 2 карты. Голосование 1/${VOTE_MAX} — на столе пусто.`);
+  game.phase='vote';
+  broadcast();
+  scheduleTurn();
 }
 
-function botTurn(){
-  if(state.phase!=='vote') return;
-  const bot=state.seats[state.currentPlayer];
-  if(!bot||!bot.isBot) return;
-  if(bot.folded||bot.voted){nextVoter();return}
-  
-  const handStrength=state.community.length>=1?evaluate([...bot.hand,...state.community]).lv:0;
-  const rand=Math.random();
-  
-  let stayChance;
-  if(state.voteRound===1) stayChance=0.9;
-  else if(state.voteRound<=3){
-    if(handStrength>=4) stayChance=0.85;
-    else if(handStrength>=2) stayChance=0.6;
-    else stayChance=0.35;
-  }else{
-    if(handStrength>=5) stayChance=0.9;
-    else if(handStrength>=3) stayChance=0.7;
-    else stayChance=0.4;
-  }
-  
-  const activeNotVoted=state.seats.filter(s=>!s.folded&&!s.voted&&s!==bot);
-  const activeStayed=state.seats.filter(s=>!s.folded&&s.voted);
-  if(activeNotVoted.length===0 && activeStayed.length===0){
-    bot.voted=true;
-    push(`${bot.n}: остался (обязан).`);
-    nextVoter();
-    return;
-  }
-  
-  if(rand<stayChance){
-    bot.voted=true;
-    push(`${bot.n}: остался.`);
-  }else{
-    bot.folded=true;
-    bot.voted=true;
-    push(`${bot.n}: вышел.`);
-  }
-  
-  nextVoter();
+function scheduleTurn(){
+  if(game.phase!=='vote') return;
+  const cur=game.seats[game.currentPlayer];
+  if(cur.isBot) setTimeout(botMove,900);
 }
 
-function nextVoter(){
-  let next=(state.currentPlayer+1)%4;
-  let count=0;
-  while((state.seats[next].folded||state.seats[next].voted)&&count<4){
-    next=(next+1)%4;
-    count++;
-  }
-  
-  if(count>=4){
-    afterVoteRound();
-    return;
-  }
-  
-  state.currentPlayer=next;
-  render();
-  
-  if(state.seats[next].isBot){
-    setTimeout(botTurn,800);
-  }
+function botMove(){
+  if(game.phase!=='vote') return;
+  const bot=game.seats[game.currentPlayer];
+  if(!bot||!bot.isBot||bot.folded||bot.voted){nextTurn();return}
+  const str=game.community.length?evaluate([...bot.hand,...game.community]).lv:0;
+  const r=Math.random();
+  let stay;
+  if(game.voteRound===1) stay=r<0.92;
+  else if(game.voteRound<=3) stay=str>=4?r<0.95:str>=2?r<0.7:r<0.4;
+  else stay=str>=5?r<0.95:str>=3?r<0.75:r<0.45;
+  // последний активный обязан остаться
+  const others=game.seats.filter((s,i)=>i!==game.currentPlayer&&!s.folded);
+  if(others.length===0) stay=true;
+  if(stay){bot.voted=true;push(`${bot.name}: остался.`)}
+  else{bot.folded=true;bot.voted=true;push(`${bot.name}: вышел.`)}
+  nextTurn();
 }
 
-function afterVoteRound(){
-  const active=state.seats.filter(s=>!s.folded);
-  
-  if(active.length===1){
-    active[0].score+=20;
-    active[0].win=true;
-    push(`<b>${active[0].n}</b> — единственный остался и выигрывает +20 очков!`,'w');
-    state.phase='over';
-    render();
-    return;
-  }
-  
+function nextTurn(){
+  if(game.phase!=='vote') return;
+  let n=game.currentPlayer,steps=0;
+  do{ n=(n+1)%game.seats.length; steps++; }
+  while(steps<game.seats.length && (game.seats[n].folded||game.seats[n].voted));
+  const allDone=game.seats.every(s=>s.folded||s.voted);
+  if(allDone){resolveVote();return}
+  game.currentPlayer=n;
+  broadcast();
+  scheduleTurn();
+}
+
+function resolveVote(){
+  const active=game.seats.filter(s=>!s.folded);
   if(active.length===0){
-    push(`Все вышли. Никто не выиграл.`);
-    state.phase='over';
-    render();
-    return;
+    push('Все вышли. Раунд без победителя.');
+    game.phase='over';broadcast();return;
   }
-  
-  if(state.voteRound<5 && state.community.length<4){
-    state.community.push(state.deck.pop());
-    push(`Выложена ${state.community.length}-я общая карта.`);
-  }else if(state.voteRound>=5){
-    push(`Вскрытие!`);
+  if(active.length===1){
+    active[0].score+=20;active[0].win=true;
+    push(`<b>${active[0].name}</b> остался один → +20 очков.`,'w');
+    game.phase='over';broadcast();return;
+  }
+  if(game.voteRound<VOTE_MAX){
+    game.community.push(game.deck.pop());
+    push(`Открыта общая карта №${game.community.length}: <b>${game.community[game.community.length-1].n}</b>.`);
+    game.voteRound++;
+    game.seats.forEach(s=>{if(!s.folded)s.voted=false});
+    game.currentPlayer=0;
+    while(game.seats[game.currentPlayer].folded) game.currentPlayer=(game.currentPlayer+1)%game.seats.length;
+    broadcast();
+    scheduleTurn();
+  } else {
     doReveal();
-    return;
   }
-  
-  state.voteRound++;
-  state.seats.forEach(s=>{if(!s.folded) s.voted=false});
-  state.currentPlayer=0;
-  while(state.seats[state.currentPlayer].folded) state.currentPlayer=(state.currentPlayer+1)%4;
-  
-  push(`Голосование ${state.voteRound}/5.`);
-  render();
-  
-  if(state.seats[state.currentPlayer].isBot){
-    setTimeout(botTurn,800);
-  }
-}
-
-function playerStay(){
-  if(state.phase!=='vote'||state.currentPlayer!==0||state.seats[0].folded||state.seats[0].voted) return;
-  state.seats[0].voted=true;
-  push(`Вы: остались.`);
-  nextVoter();
-}
-
-function playerFold(){
-  if(state.phase!=='vote'||state.currentPlayer!==0) return;
-  const activeNotVoted=state.seats.filter(s=>!s.folded&&!s.voted);
-  const activeStayed=state.seats.filter(s=>!s.folded&&s.voted);
-  if(activeNotVoted.length===1 && activeStayed.length===0){
-    push(`Вы обязаны остаться — вы последний в игре!`);
-    state.seats[0].voted=true;
-    nextVoter();
-    return;
-  }
-  state.seats[0].folded=true;
-  state.seats[0].voted=true;
-  push(`Вы: вышли.`);
-  nextVoter();
 }
 
 function doReveal(){
-  state.phase='reveal';
-  state.seats.forEach(s=>{if(!s.folded&&s.hand.length) s.res=evaluate([...s.hand,...state.community])});
-  const active=state.seats.filter(s=>!s.folded&&s.res);
-  if(active.length===0){
-    push(`Все вышли.`);
-    state.phase='over';
-    render();
+  game.seats.forEach(s=>{if(!s.folded&&s.hand.length)s.res=evaluate([...s.hand,...game.community])});
+  const active=game.seats.filter(s=>!s.folded&&s.res);
+  if(!active.length){game.phase='over';broadcast();return}
+  let win=active[0];
+  active.forEach(s=>{if(beats(s.res,win.res))win=s});
+  const tied=active.filter(s=>s.res.lv===win.res.lv&&compareKeys(s.res.key,win.res.key)===0);
+  tied.forEach(s=>{s.win=true});
+  const bonus=tied.length>1?10:20;
+  const sum=tied[0].res.cards.reduce((a,c)=>a+c.r,0);
+  tied.forEach(s=>{s.score+=bonus+sum});
+  push(`<b>${tied.map(s=>s.name).join(' и ')}</b> — «${win.res.name}» (${win.res.desc}) → +${bonus}+${sum}=${bonus+sum} очков.`,'w');
+  game.phase='over';
+  broadcast();
+}
+
+function hostVote(idx,stay){
+  if(game.phase!=='vote')return;
+  const s=game.seats[idx];
+  if(!s||s.folded||s.voted||idx!==game.currentPlayer)return;
+  const others=game.seats.filter((x,i)=>i!==idx&&!x.folded);
+  if(!stay&&others.length===0){ // последний не может выйти
+    s.voted=true;push(`${s.name}: остался (последний в игре).`);
+  } else if(stay){s.voted=true;push(`${s.name}: остался.`)}
+  else{s.folded=true;s.voted=true;push(`${s.name}: вышел.`)}
+  nextTurn();
+}
+
+function hostNext(){
+  if(game.round>=ROUNDS){
+    const rank=[...game.seats].sort((a,b)=>b.score-a.score);
+    const gold=rank.filter(s=>s.score===rank[0].score);
+    gold.forEach(s=>s.win=true);
+    push(`<b>Матч окончен!</b> ${gold.map(s=>s.name).join(' и ')} — ${rank[0].score} очков.`,'w');
+    game.phase='over';broadcast();
+    setTimeout(()=>{game.round=1;game.seats.forEach(s=>s.score=0);game.log=[];startRound()},2500);
     return;
   }
-  let winner=active[0];
-  active.forEach(s=>{if(beats(s.res,winner.res)) winner=s});
-  const tied=active.filter(s=>s.res.lv===winner.res.lv&&JSON.stringify(s.res.key)===JSON.stringify(winner.res.key));
-  state.seats.forEach(s=>{s.win=tied.includes(s)});
-  
-  const gain=tied.length>1?10:20;
-  const comboPoints=tied[0].res.cards.reduce((sum,c)=>sum+c.r,0);
-  tied.forEach(s=>{s.score+=gain+comboPoints});
-  push(`<b>${tied.map(s=>s.n).join(' и ')}</b>: «${winner.res.name}» → +${gain+comboPoints} очков (комбинация: ${comboPoints}).`,'w');
-  state.phase='over';
+  game.round++;startRound();
+}
+
+/* ================= СЕТЬ ================= */
+function packState(){
+  return {
+    round:game.round,phase:game.phase,community:game.community,
+    voteRound:game.voteRound,currentPlayer:game.currentPlayer,log:game.log,
+    seats:game.seats.map(s=>({name:s.name,isBot:s.isBot,score:s.score,folded:s.folded,voted:s.voted,res:s.res?{lv:s.res.lv,name:s.res.name,desc:s.res.desc}:null,win:s.win}))
+  };
+}
+function broadcast(){
+  if(ROLE!=='host')return;
+  const base=packState();
+  conns.forEach(c=>{
+    if(!c||!c.open)return;
+    const idx=game.seats.findIndex(s=>s.id===c.peer);
+    const payload=JSON.parse(JSON.stringify(base));
+    payload.hands=game.seats.map((s,i)=>i===idx?s.hand:null);
+    c.send({type:'state',state:payload,myIdx:idx});
+  });
+}
+function applyState(p,myIdx){
+  MY=myIdx;
+  game.round=p.round;game.phase=p.phase;game.community=p.community;
+  game.voteRound=p.voteRound;game.currentPlayer=p.currentPlayer;game.log=p.log;
+  p.seats.forEach((sd,i)=>{
+    const s=game.seats[i];
+    s.name=sd.name;s.isBot=sd.isBot;s.score=sd.score;s.folded=sd.folded;s.voted=sd.voted;s.win=sd.win;
+    s.res=sd.res?{lv:sd.res.lv,name:sd.res.name,desc:sd.res.desc,key:[sd.res.lv],pts:0,cards:[],top:null}:null;
+  });
+  if(p.hands) p.hands.forEach((h,i)=>{if(h)game.seats[i].hand=h});
   render();
 }
 
-function nextRound(){
-  if(state.round>=ROUNDS){
-    const rank=[...state.seats].sort((a,b)=>b.score-a.score);
-    const gold=rank.filter(s=>s.score===rank[0].score);
-    push(`<b>Матч окончен!</b> ${gold.map(s=>s.n).join(' и ')} — ${rank[0].score}!`,'w');
-    state.seats.forEach(s=>{s.win=gold.includes(s)});
-    render();
-    $('#bNext').textContent='Новый матч';
-    $('#bNext').onclick=()=>{state.round=1;state.seats.forEach(s=>s.score=0);state.log=[];newRound();$('#bNext').textContent='Следующий раунд →';$('#bNext').onclick=nextRound};
-    return;
+function hostSetup(id){
+  ROLE='host';
+  $('#menuStatus').textContent='Ожидание сервера...';
+  peer=new Peer(id);
+  peer.on('open',()=>{
+    $('#scrMenu').classList.remove('on');
+    $('#scrRoom').classList.add('on');
+    $('#roomCode').textContent=id;
+    $('#roomStatus').textContent='Комната активна. Ждём игроков (или начните с ботами).';
+    try{new QRCode($('#qrcode'),{text:location.origin+location.pathname+'?room='+id,width:180,height:180})}catch(e){}
+    renderPlist();
+  });
+  peer.on('connection',c=>{
+    c.on('open',()=>{
+      // замена первого бота
+      const bi=game.seats.findIndex(s=>s.isBot);
+      if(bi<0){c.send({type:'full'});c.close();return}
+      game.seats[bi].name='Игрок '+(conns.length+1);
+      game.seats[bi].isBot=false;
+      game.seats[bi].id=c.peer;
+      conns.push(c);
+      c.send({type:'welcome',idx:bi});
+      renderPlist();
+      if(game.phase!=='idle')broadcast();
+      c.on('data',d=>{
+        if(d.type==='vote')hostVote(bi,d.stay);
+        if(d.type==='next'&&bi===0)hostNext();
+      });
+      c.on('close',()=>{
+        const s=game.seats[bi];
+        s.isBot=true;s.id=null;s.name=BOT_NAMES[bi-1]||'Бот';
+        conns=conns.filter(x=>x.peer!==c.peer);
+        renderPlist();broadcast();
+      });
+    });
+  });
+  peer.on('error',e=>{
+    $('#menuStatus').textContent='Ошибка сети ('+e.type+'). Попробуйте «Играть с ботами».';
+  });
+}
+function renderPlist(){
+  $('#plist').innerHTML=game.seats.map((s,i)=>
+    `<div class="ptag ${s.isBot?'bot':''} ${i===0?'me':''}">${s.name}${s.isBot?' 🤖':' 🎧'}</div>`).join('');
+}
+
+function clientSetup(id){
+  ROLE='client';
+  $('#menuStatus').textContent='Подключение к комнате...';
+  peer=new Peer();
+  peer.on('open',()=>{
+    const c=peer.connect(id,{reliable:true});
+    let to=setTimeout(()=>{$('#menuStatus').textContent='Комната не отвечает. Проверьте код.'},12000);
+    c.on('open',()=>{
+      clearTimeout(to);
+      $('#menuStatus').textContent='Подключено. Ожидание состояния...';
+      c.on('data',d=>{
+        if(d.type==='welcome'){MY=d.idx;$('#scrMenu').classList.remove('on');$('#scrGame').style.display='block';}
+        if(d.type==='state'){if($('#scrGame').style.display==='none'){$('#scrMenu').classList.remove('on');$('#scrGame').style.display='block';}applyState(d.state,d.myIdx);}
+        if(d.type==='full'){$('#menuStatus').textContent='Комната заполнена.'}
+      });
+    });
+    c.on('error',e=>{$('#menuStatus').textContent='Ошибка: '+e});
+  });
+  peer.on('error',e=>{$('#menuStatus').textContent='Ошибка сети: '+e.type});
+}
+
+/* ================= ДЕЙСТВИЯ ИГРОКА ================= */
+$('#bStay').onclick=()=>{
+  if(ROLE==='client'){const c=peer.connections[...Object.keys(peer.connections)][0]?.[0];/*fallback*/}
+  if(ROLE==='host'||ROLE==='solo')hostVote(MY,true);
+  else sendVote(true);
+};
+$('#bFold').onclick=()=>{
+  if(ROLE==='host'||ROLE==='solo')hostVote(MY,false);
+  else sendVote(false);
+};
+function sendVote(stay){
+  if(peer&&peer.connections){
+    for(const k in peer.connections){const cs=peer.connections[k];if(cs&&cs[0]&&cs[0].open){cs[0].send({type:'vote',stay});return}}
   }
-  state.round++;
-  newRound();
 }
+$('#bNext').onclick=()=>{
+  if(ROLE==='client'){
+    if(peer&&peer.connections)for(const k in peer.connections){const cs=peer.connections[k];if(cs&&cs[0]&&cs[0].open){cs[0].send({type:'next'});break}}
+    $('#bNext').disabled=true;$('#bNext').textContent='Ожидание хоста…';
+    setTimeout(()=>{$('#bNext').disabled=false;$('#bNext').textContent='Следующий раунд →'},4000);
+  } else hostNext();
+};
 
-// Заполнение модалок
-function fillCombos(){
-  $('#comboList').innerHTML=LEVELS.map(l=>
-    `<div class="combo-item"><h4>${l.name} (${l.pts} очков)</h4><p>${l.desc}</p></div>`
-  ).join('');
-}
+/* ================= КНОПКИ МЕНЮ ================= */
+$('#btnHost').onclick=()=>hostSetup('geo-'+Math.random().toString(36).slice(2,8));
+$('#btnJoin').onclick=()=>{
+  const id=(prompt('Код комнаты:')||'').trim();
+  if(id)clientSetup(id);
+};
+$('#btnSolo').onclick=()=>{
+  ROLE='solo';MY=0;
+  $('#scrMenu').classList.remove('on');
+  $('#scrGame').style.display='block';
+  startRound();
+};
+$('#btnGo').onclick=()=>{
+  $('#scrRoom').classList.remove('on');
+  $('#scrGame').style.display='block';
+  startRound();
+};
 
-function fillAtlas(){
-  $('#atlasList').innerHTML=TILES.map(t=>{
-    const sp=SPHERES[t.s];
-    return `<div class="atlas-item" style="border-left:3px solid ${sp.hex}">
-      <div class="sphere-name">${sp.name}</div>
-      <div class="card-name">${t.n} ${t.main?'★':''}</div>
-      <div class="card-metric">Ранг ${t.r} · ${t.m}</div>
-    </div>`;
+/* ================= МОДАЛКИ ================= */
+$('#bRules').onclick=()=>$('#mRules').classList.add('on');
+$('#bCombos').onclick=()=>{
+  $('#comboList').innerHTML='<table><tr><th>Очки</th><th>Название</th><th>Что это</th></tr>'+
+    LEVELS.map(l=>`<tr><td><b>${l.pts}</b></td><td>${l.name}</td><td>${l.desc}</td></tr>`).join('')+'</table>'+
+    '<h5>Как считаются очки раунда</h5>Победитель получает <b>20 + сумму рангов 4 карт</b> своей комбинации. Например, пара восьмёрок и пара двоек: 20+8+8+2+2=40 очков.';
+  $('#mCombos').classList.add('on');
+};
+$('#bAtlas').onclick=()=>{
+  $('#atlas').innerHTML=Object.keys(SPHERES).sort((a,b)=>SPHERES[b].w-SPHERES[a].w).map(k=>{
+    const sp=SPHERES[k],list=TILES.filter(t=>t.s===k).sort((a,b)=>b.r-a.r);
+    return `<div class="ladder" style="--c:${sp.hex}"><h5>${EMB[k].replace('viewBox','style="width:20px;height:20px;color:'+sp.hex+'" viewBox')} ${sp.name}
+      <span style="color:var(--mut);font-weight:400;font-size:11px">${sp.what} ↑</span></h5>
+      <ol>${list.map(t=>`<li data-id="${t.id}"><span class="r">${t.r}</span><span class="n">${t.n}${t.main?' ★':''}</span><span class="m">${t.m}</span></li>`).join('')}</ol></div>`;
   }).join('');
-}
+  $('#atlas').querySelectorAll('li').forEach(li=>li.onclick=()=>{
+    const t=byId(li.dataset.id);
+    $('#fact').innerHTML=`<b>${t.n}</b> · ${SPHERES[t.s].name}, ранг ${t.r}/13 · ${t.m}<br>${t.f||''}`;
+  });
+  $('#mAtlas').classList.add('on');
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('on')});
 
-$('#btnCombos').onclick=()=>{fillCombos();$('#modalCombos').classList.add('on')};
-$('#btnAtlas').onclick=()=>{fillAtlas();$('#modalAtlas').classList.add('on')};
-
-$('#bStay').onclick=playerStay;
-$('#bFold').onclick=playerFold;
-$('#bNext').onclick=nextRound;
-
-const urlParams=new URLSearchParams(window.location.search);
-const roomParam=urlParams.get('room');
-if(roomParam){
-  setTimeout(()=>joinRoom(roomParam),500);
-}
+/* ================= АВТОВХОД ПО ССЫЛКЕ ================= */
+const rq=new URLSearchParams(location.search).get('room');
+if(rq){setTimeout(()=>clientSetup(rq),300);}
 </script>
 </body>
 </html>
