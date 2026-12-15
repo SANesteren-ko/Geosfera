@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ГЕОСФЕРА · карточная игра по географии · 8 класс</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
@@ -117,7 +116,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:
 .tile.back .rose{position:absolute;inset:0;display:grid;place-items:center}
 .tile.back .rose svg{width:64px;height:64px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 
-/* ===== МИНИ-КАРТА (стол/соперники) — тот же поток, меньше размеры ===== */
+/* ===== МИНИ-КАРТА ===== */
 .tile.mini{width:84px;height:124px;border-radius:10px}
 .tile.mini .rank{width:20px;height:23px;font-size:11px;top:4px;right:5px}
 .tile.mini .emb{width:18px;height:21px;top:4px;left:5px}
@@ -367,14 +366,17 @@ footer{margin-top:14px;font-size:11.5px;color:#5f7c96;text-align:center}
   <div class="factbox" id="fact">Факт появится здесь.</div>
 </div></div>
 
-<script>
+<script type="module">
+import { joinRoom as joinNostr } from 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/nostr/+esm'
+import { joinRoom as joinTorrent } from 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/torrentio/+esm'
+
 /* ================= ДАННЫЕ ================= */
 const HEX='M12 2.5 3.8 7.25V16.75L12 21.5 20.2 16.75V7.25Z';
 const EMB={
-  nature:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M7.6 15.2 11 9.4l2 3.2 1.4-2 2 4.6z"/><path d="M6.6 17.6c1.4-1.1 2.8.9 4.2 0s2.8-1.1 4.2 0"/><circle cx="12" cy="6.6" r="1.5"/></svg>`,
+  nature:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M6.8 16.5 12 8.5l5.2 8z"/><path d="M10.2 11.3 12 8.5l1.8 2.8"/><path d="M6.5 18.6c1.8-1.3 3.7-1.3 5.5 0s3.7 1.3 5.5 0"/><circle cx="12" cy="6.2" r="1.5"/></svg>`,
   nation:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><circle cx="12" cy="13" r="3.6"/><path d="M8.4 13h7.2M12 9.4c1.8 2 1.8 5.2 0 7.2M12 9.4c-1.8 2-1.8 5.2 0 7.2"/><circle cx="12" cy="6.2" r=".9"/><circle cx="8.2" cy="7.4" r=".9"/><circle cx="15.8" cy="7.4" r=".9"/></svg>`,
   faith:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M8.4 16.6c1.2-.6 2.4-.6 3.6 0 1.2-.6 2.4-.6 3.6 0"/><path d="M8.4 16.6v-2.4c1.2-.6 2.4-.6 3.6 0v2.4M15.6 16.6v-2.4c-1.2-.6-2.4-.6-3.6 0v2.4"/><path d="M12 11.4V8.6M9.6 9.4 12 6.4l2.4 3M6.8 11.6l1.4-1.6M17.2 11.6l-1.4-1.6"/></svg>`,
-  econ:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M10.4 17.4 12.6 7.6l2.2 9.8M11.2 13.4h2.8"/><path d="M7.6 17.4v-4h2.2v4"/><circle cx="7.2" cy="10.6" r="1.5"/><path d="M6 19.4h12"/></svg>`
+  econ:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M6.5 17.5h11v-5.5h-11z"/><path d="M6.5 12l2.2-2.2 2.2 2.2 2.2-2.2 2.2 2.2 2.2-2.2 2.2 2.2"/><path d="M9.5 14.8h1.2v1.4h-1.2z"/><path d="M13.3 14.8h1.2v1.4h-1.2z"/></svg>`
 };
 const SPHERES={
   nature:{name:'Стихия',what:'природные объекты',w:4,c:'var(--nature)',cd:'#0d5a52',hex:'#25c3ae'},
@@ -569,7 +571,8 @@ function beats(a,b){return a.lv!==b.lv?a.lv>b.lv:compareKeys(a.key,b.key)>0}
 
 /* ================= СОСТОЯНИЕ ================= */
 let ROLE='solo', MY=0;
-let peer=null, conns=[];
+let room=null, sendMsg=null;
+let hostId=null;
 const BOT_NAMES=['Экватор','Муссон','Таймыр'];
 
 const game={round:1,phase:'idle',deck:[],community:[],log:[],currentPlayer:0,voteRound:0,
@@ -663,7 +666,6 @@ function render(){
   $('#log').innerHTML=game.log.slice(0,14).map(l=>`<p class="${l.k}">${l.t}</p>`).join('');
 }
 
-/* синхронизация: локальный рендер + рассылка клиентам */
 function sync(){
   if(ROLE==='host') broadcast();
   render();
@@ -784,26 +786,37 @@ function hostNext(){
   game.round++;startRound();
 }
 
-/* ================= СЕТЬ (PeerJS с перебором серверов) ================= */
-const PEER_HOSTS=['0.peerjs.com','1.peerjs.com','2.peerjs.com','3.peerjs.com'];
+/* ================= СЕТЬ (Trystero, без регистрации) ================= */
+const TRANSPORTS=[
+  {name:'nostr', fn:joinNostr},
+  {name:'torrentio', fn:joinTorrent}
+];
+const APP_ID='geosfera-geo8-2026';
 
-function makePeer(id,onReady,onAllFail){
-  let i=0;
+function makeRoom(code,onReady,onAllFail){
+  let ti=0;
   function tryNext(){
-    if(i>=PEER_HOSTS.length){onAllFail();return}
-    const host=PEER_HOSTS[i];
-    $('#menuStatus').textContent='Подключение к '+host+' ('+(i+1)+'/'+PEER_HOSTS.length+')…';
-    const p=new Peer(id,{host,port:443,path:'/',secure:true,debug:0});
+    if(ti>=TRANSPORTS.length){onAllFail();return}
+    const {name,fn}=TRANSPORTS[ti];
+    $('#menuStatus').textContent='Подключение ('+name+', '+ (ti+1) +'/'+TRANSPORTS.length+')…';
     let settled=false;
-    p.on('open',()=>{settled=true;onReady(p,host)});
-    p.on('error',e=>{
+    let r;
+    try{ r=fn({appId:APP_ID}, code) }catch(e){ ti++; tryNext(); return }
+    const timer=setTimeout(()=>{
+      if(!settled){settled=true;try{r.leave()}catch(e){};ti++;tryNext()}
+    },12000);
+    r.ready.then(()=>{
       if(settled)return;
-      settled=true;
-      i++;
-      try{p.destroy()}catch(_){}
-      tryNext();
+      settled=true;clearTimeout(timer);
+      onReady(r,name);
+    }).catch(()=>{
+      if(settled)return;
+      settled=true;clearTimeout(timer);try{r.leave()}catch(e){};ti++;tryNext();
     });
-    setTimeout(()=>{if(!settled){settled=true;i++;try{p.destroy()}catch(_){}tryNext()}},6000);
+    r.on('error',()=>{
+      if(settled)return;
+      settled=true;clearTimeout(timer);try{r.leave()}catch(e){};ti++;tryNext();
+    });
   }
   tryNext();
 }
@@ -816,15 +829,15 @@ function packState(){
   };
 }
 function broadcast(){
-  if(ROLE!=='host')return;
+  if(ROLE!=='host'||!room||!sendMsg)return;
   const base=packState();
-  conns.forEach(c=>{
-    if(!c||!c.open)return;
-    const idx=game.seats.findIndex(s=>s.id===c.peer);
+  const peers=room.getPeers();
+  for(const pid of Object.keys(peers)){
+    const idx=game.seats.findIndex(s=>s.id===pid);
     const payload=JSON.parse(JSON.stringify(base));
     payload.hands=game.seats.map((s,i)=>i===idx?s.hand:null);
-    try{c.send({type:'state',state:payload,myIdx:idx})}catch(e){}
-  });
+    try{sendMsg({type:'state',state:payload,myIdx:idx},pid)}catch(e){}
+  }
 }
 function applyState(p,myIdx){
   MY=myIdx;
@@ -839,42 +852,49 @@ function applyState(p,myIdx){
   render();
 }
 
-function hostSetup(id){
+function showGame(){
+  $('#scrMenu').classList.remove('on');
+  $('#scrRoom').classList.remove('on');
+  $('#scrGame').style.display='block';
+}
+
+function hostSetup(code){
   ROLE='host';
-  makePeer(id,(p,host)=>{
-    peer=p;
+  makeRoom(code,(r,transport)=>{
+    room=r;
+    const [send,get]=r.makeAction('msg');
+    sendMsg=send;
     $('#scrMenu').classList.remove('on');
     $('#scrRoom').classList.add('on');
-    $('#roomCode').textContent=id;
-    $('#roomStatus').textContent='Сервер: '+host+'. Ждём игроков — или начните с ботами.';
-    try{new QRCode($('#qrcode'),{text:location.origin+location.pathname+'?room='+id,width:180,height:180})}catch(e){}
+    $('#roomCode').textContent=code;
+    $('#roomStatus').textContent='Сервер: '+transport+'. Ждём игроков — или начните с ботами.';
+    try{new QRCode($('#qrcode'),{text:location.origin+location.pathname+'?room='+code,width:180,height:180})}catch(e){}
     renderPlist();
-    p.on('connection',c=>{
-      c.on('open',()=>{
-        const bi=game.seats.findIndex(s=>s.isBot);
-        if(bi<0){c.send({type:'full'});c.close();return}
-        game.seats[bi].name='Игрок '+(conns.length+1);
-        game.seats[bi].isBot=false;
-        game.seats[bi].id=c.peer;
-        conns.push(c);
-        c.send({type:'welcome',idx:bi});
-        renderPlist();
-        if(game.phase!=='idle')broadcast();
-        c.on('data',d=>{
-          if(d.type==='vote')hostVote(bi,d.stay);
-          if(d.type==='next'&&bi===0)hostNext();
-        });
-        c.on('close',()=>{
-          const s=game.seats[bi];
-          s.isBot=true;s.id=null;s.name=BOT_NAMES[bi-1]||'Бот';
-          conns=conns.filter(x=>x.peer!==c.peer);
-          renderPlist();broadcast();
-        });
-      });
+    r.on('peerJoin',id=>{
+      const bi=game.seats.findIndex(s=>s.isBot);
+      if(bi<0){try{send({type:'full'},id)}catch(e){};return}
+      game.seats[bi].name='Игрок '+(game.seats.filter(s=>!s.isBot).length);
+      game.seats[bi].isBot=false;
+      game.seats[bi].id=id;
+      renderPlist();
+      try{send({type:'welcome',idx:bi},id)}catch(e){}
+      if(game.phase!=='idle')broadcast();
+    });
+    r.on('peerLeave',id=>{
+      const bi=game.seats.findIndex(s=>s.id===id);
+      if(bi>0){
+        game.seats[bi].isBot=true;game.seats[bi].id=null;
+        game.seats[bi].name=BOT_NAMES[bi-1]||'Бот';
+        renderPlist();broadcast();
+      }
+    });
+    get((d,from)=>{
+      if(d.type==='vote')hostVote(game.seats.findIndex(s=>s.id===from),d.stay);
+      if(d.type==='next'&&game.seats.findIndex(s=>s.id===from)===0)hostNext();
     });
   },()=>{
     $('#menuStatus').className='status err';
-    $('#menuStatus').textContent='Сигнальные серверы недоступны из этой сети. Играйте с ботами или попробуйте мобильный интернет.';
+    $('#menuStatus').textContent='Не удалось подключиться ни к одному серверу. Играйте с ботами или попробуйте мобильный интернет.';
   });
 }
 function renderPlist(){
@@ -882,31 +902,31 @@ function renderPlist(){
     `<div class="ptag ${s.isBot?'bot':''} ${i===0?'me':''}">${s.name}${s.isBot?' 🤖':' 🎧'}</div>`).join('');
 }
 
-function clientSetup(id){
+function clientSetup(code){
   ROLE='client';
-  makePeer(undefined,(p,host)=>{
-    peer=p;
-    $('#menuStatus').textContent='Сервер '+host+'. Подключение к комнате…';
-    const c=p.connect(id,{reliable:true});
-    let to=setTimeout(()=>{$('#menuStatus').textContent='Комната не отвечает. Проверьте код.'},15000);
-    c.on('open',()=>{
-      clearTimeout(to);
-      $('#menuStatus').textContent='Подключено.';
-      c.on('data',d=>{
-        if(d.type==='welcome'){MY=d.idx;$('#scrMenu').classList.remove('on');$('#scrGame').style.display='block';}
-        if(d.type==='state'){if($('#scrGame').style.display==='none'){$('#scrMenu').classList.remove('on');$('#scrGame').style.display='block';}applyState(d.state,d.myIdx);}
-        if(d.type==='full'){$('#menuStatus').textContent='Комната заполнена.'}
-      });
+  makeRoom(code,(r,transport)=>{
+    room=r;
+    const [send,get]=r.makeAction('msg');
+    sendMsg=send;
+    $('#menuStatus').textContent='Сервер '+transport+'. Ожидание хоста…';
+    r.on('peerJoin',id=>{
+      hostId=id;
+      try{send({type:'join'},id)}catch(e){}
     });
-    c.on('error',e=>{$('#menuStatus').textContent='Ошибка: '+e});
+    get((d,from)=>{
+      if(d.type==='welcome'){MY=d.idx;hostId=from;showGame();render()}
+      if(d.type==='state'){if($('#scrGame').style.display==='none')showGame();applyState(d.state,d.myIdx)}
+      if(d.type==='full'){$('#menuStatus').textContent='Комната заполнена.'}
+    });
   },()=>{
     $('#menuStatus').className='status err';
-    $('#menuStatus').textContent='Сигнальные серверы недоступны из этой сети.';
+    $('#menuStatus').textContent='Не удалось подключиться к комнате.';
   });
 }
 
 function sendVote(stay){
-  if(peer&&peer.connections)for(const k in peer.connections){const cs=peer.connections[k];if(cs&&cs[0]&&cs[0].open){cs[0].send({type:'vote',stay});return}}
+  if(ROLE!=='client'||!sendMsg||!hostId)return;
+  try{sendMsg({type:'vote',stay},hostId)}catch(e){}
 }
 
 /* ================= ДЕЙСТВИЯ ================= */
@@ -920,7 +940,7 @@ $('#bFold').onclick=()=>{
 };
 $('#bNext').onclick=()=>{
   if(ROLE==='client'){
-    if(peer&&peer.connections)for(const k in peer.connections){const cs=peer.connections[k];if(cs&&cs[0]&&cs[0].open){cs[0].send({type:'next'});break}}
+    if(sendMsg&&hostId){try{sendMsg({type:'next'},hostId)}catch(e){}}
     $('#bNext').disabled=true;$('#bNext').textContent='Ожидание хоста…';
     setTimeout(()=>{$('#bNext').disabled=false;$('#bNext').textContent='Следующий раунд →'},4000);
   } else hostNext();
@@ -938,13 +958,11 @@ $('#btnJoin').onclick=()=>{
 };
 $('#btnSolo').onclick=()=>{
   ROLE='solo';MY=0;
-  $('#scrMenu').classList.remove('on');
-  $('#scrGame').style.display='block';
+  showGame();
   startRound();
 };
 $('#btnGo').onclick=()=>{
-  $('#scrRoom').classList.remove('on');
-  $('#scrGame').style.display='block';
+  showGame();
   startRound();
 };
 
