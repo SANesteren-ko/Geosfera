@@ -63,7 +63,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:
 .seat .status.out{background:var(--econ);color:#fff}
 .seat .status.stayed{background:var(--nature);color:#04211d}
 
-/* ===== СТОЛ ===== */
 .table{
   background:linear-gradient(135deg,rgba(20,40,30,.9),rgba(10,25,18,.95)),
     repeating-linear-gradient(0deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px),
@@ -81,7 +80,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:
 .table-info .count{font-size:22px;font-weight:900;color:var(--nation)}
 .table-info .round-label{font-size:10px;color:var(--mut);text-align:right}
 
-/* ===== КАРТА (flexbox — наложения невозможны) ===== */
 .tiles{display:flex;gap:6px;flex-wrap:wrap}
 .tile{
   position:relative;width:var(--tw);height:195px;color:var(--cream);
@@ -109,14 +107,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:
 .tile .sfp{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:8px;font-weight:700;
   letter-spacing:2px;text-transform:uppercase;color:#fff;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 
-/* ===== РУБАШКА ===== */
 .tile.back{background:linear-gradient(145deg,#1e2e3e 0%,#0f1a24 40%,#1a2a38 70%,#0a141c 100%);border:2px solid #2c3c4c;box-shadow:inset 0 0 24px rgba(0,0,0,.5)}
 .tile.back .topo,.tile.back .rank,.tile.back .emb,.tile.back .crown,.tile.back .body,.tile.back .sfp,.tile.back::after{display:none}
 .tile.back::before{content:"";position:absolute;inset:8px;border:1px solid rgba(180,190,200,.18);border-radius:7px}
 .tile.back .rose{position:absolute;inset:0;display:grid;place-items:center}
 .tile.back .rose svg{width:64px;height:64px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 
-/* ===== МИНИ-КАРТА ===== */
 .tile.mini{width:84px;height:124px;border-radius:10px}
 .tile.mini .rank{width:20px;height:23px;font-size:11px;top:4px;right:5px}
 .tile.mini .emb{width:18px;height:21px;top:4px;left:5px}
@@ -179,7 +175,6 @@ aside{display:flex;flex-direction:column;gap:14px}
 
 footer{margin-top:14px;font-size:11.5px;color:#5f7c96;text-align:center}
 
-/* ===== ЭКРАНЫ ===== */
 .screen{display:none;min-height:80vh;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px 16px}
 .screen.on{display:flex}
 .screen h1{font-size:34px;letter-spacing:5px;margin:0}
@@ -242,7 +237,6 @@ footer{margin-top:14px;font-size:11.5px;color:#5f7c96;text-align:center}
 </head>
 <body>
 
-<!-- ЭКРАН 1: МЕНЮ -->
 <div class="screen on" id="scrMenu">
   <div class="logo" style="flex-direction:column;text-align:center">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="width:56px;height:56px;color:var(--nation)"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><path d="m12 4 2 6-2 10-2-10z" fill="currentColor" stroke="none" opacity=".55"/></svg>
@@ -255,7 +249,6 @@ footer{margin-top:14px;font-size:11.5px;color:#5f7c96;text-align:center}
   <div class="status" id="menuStatus"></div>
 </div>
 
-<!-- ЭКРАН 2: ОЖИДАНИЕ КОМНАТЫ -->
 <div class="screen" id="scrRoom">
   <h2 style="letter-spacing:3px">КОМНАТА</h2>
   <div id="qrcode"></div>
@@ -266,7 +259,6 @@ footer{margin-top:14px;font-size:11.5px;color:#5f7c96;text-align:center}
   <button class="big-btn prim" id="btnGo">Начать игру</button>
 </div>
 
-<!-- ЭКРАН 3: ИГРА -->
 <div class="wrap" id="scrGame" style="display:none">
 <header class="top">
   <div class="logo">
@@ -323,7 +315,6 @@ footer{margin-top:14px;font-size:11.5px;color:#5f7c96;text-align:center}
 <footer>Ранг 1→13 внутри сферы = реальный измеримый показатель. Победитель забирает 20 + сумму рангов своей комбинации.</footer>
 </div>
 
-<!-- МОДАЛКИ -->
 <div class="modal" id="mRules"><div class="box">
   <button class="btn x" data-close>Закрыть</button>
   <h2>ПРАВИЛА «ГЕОСФЕРЫ»</h2>
@@ -568,7 +559,7 @@ function beats(a,b){return a.lv!==b.lv?a.lv>b.lv:compareKeys(a.key,b.key)>0}
 
 /* ================= СОСТОЯНИЕ ================= */
 let ROLE='solo', MY=0;
-let room=null, sendMsg=null, hostId=null;
+let room=null, sendMsg=null, hostId=null, heartbeat=null;
 const BOT_NAMES=['Экватор','Муссон','Таймыр'];
 
 const game={round:1,phase:'idle',deck:[],community:[],log:[],currentPlayer:0,voteRound:0,
@@ -782,12 +773,17 @@ function hostNext(){
   game.round++;startRound();
 }
 
-/* ================= СЕТЬ (Trystero, динамические импорты, без регистрации) ================= */
+/* ================= СЕТЬ (Trystero, правильный API, без регистрации) ================= */
 const APP_ID='geosfera-geo8-2026';
+const NOSTR_RELAYS=[
+  'wss://relay.damus.io','wss://nos.lol','wss://relay.nostr.band',
+  'wss://nostr.wine','wss://relay.current.fyi','wss://relay.primal.net',
+  'wss://relay.snort.social'
+];
 const TRANSPORTS=[
-  {name:'nostr',    url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/nostr/+esm'},
-  {name:'torrent',  url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/torrent/+esm'},
-  {name:'mqtt',     url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/mqtt/+esm'}
+  {name:'nostr',   url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/nostr/+esm',   cfg:{relayUrls:NOSTR_RELAYS}},
+  {name:'torrent', url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/torrent/+esm',  cfg:{}},
+  {name:'mqtt',    url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/mqtt/+esm',     cfg:{}}
 ];
 
 async function makeRoom(code,onReady,onAllFail){
@@ -796,7 +792,7 @@ async function makeRoom(code,onReady,onAllFail){
     let r=null;
     try{
       const mod=await import(t.url);
-      r=mod.joinRoom({appId:APP_ID},code);
+      r=mod.joinRoom(Object.assign({appId:APP_ID},t.cfg||{}),code);
       await Promise.race([
         r.ready,
         new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))
@@ -860,7 +856,9 @@ function hostSetup(code){
     $('#roomStatus').textContent='Сервер: '+transport+'. Ждём игроков — или начните с ботами.';
     try{new QRCode($('#qrcode'),{text:location.origin+location.pathname+'?room='+code,width:180,height:180})}catch(e){}
     renderPlist();
-    r.on('peerJoin',id=>{
+
+    // правильный API Trystero: onPeerJoin / onPeerLeave (не .on())
+    r.onPeerJoin(id=>{
       const bi=game.seats.findIndex(s=>s.isBot);
       if(bi<0){try{send({type:'full'},id)}catch(e){};return}
       game.seats[bi].name='Игрок '+(game.seats.filter(s=>!s.isBot).length);
@@ -868,9 +866,9 @@ function hostSetup(code){
       game.seats[bi].id=id;
       renderPlist();
       try{send({type:'welcome',idx:bi},id)}catch(e){}
-      if(game.phase!=='idle')broadcast();
+      broadcast();
     });
-    r.on('peerLeave',id=>{
+    r.onPeerLeave(id=>{
       const bi=game.seats.findIndex(s=>s.id===id);
       if(bi>0){
         game.seats[bi].isBot=true;game.seats[bi].id=null;
@@ -882,6 +880,10 @@ function hostSetup(code){
       if(d.type==='vote')hostVote(game.seats.findIndex(s=>s.id===from),d.stay);
       if(d.type==='next'&&game.seats.findIndex(s=>s.id===from)===0)hostNext();
     });
+
+    // страховка: хост сам шлёт состояние каждые 1.5с — клиент догонит даже пропущенное событие
+    if(heartbeat)clearInterval(heartbeat);
+    heartbeat=setInterval(broadcast,1500);
   },()=>{
     $('#menuStatus').className='status err';
     $('#menuStatus').textContent='Не удалось подключиться к серверам. Играйте с ботами или попробуйте мобильный интернет.';
@@ -899,13 +901,17 @@ function clientSetup(code){
     const [send,get]=r.makeAction('msg');
     sendMsg=send;
     $('#menuStatus').textContent='Сервер '+transport+'. Ожидание хоста…';
-    r.on('peerJoin',id=>{
+    r.onPeerJoin(id=>{
       hostId=id;
       try{send({type:'join'},id)}catch(e){}
     });
     get((d,from)=>{
       if(d.type==='welcome'){MY=d.idx;hostId=from;showGame();render()}
-      if(d.type==='state'){if($('#scrGame').style.display==='none')showGame();applyState(d.state,d.myIdx)}
+      if(d.type==='state'){
+        if($('#scrGame').style.display==='none'){showGame();}
+        if(!hostId)hostId=from;
+        applyState(d.state,d.myIdx);
+      }
       if(d.type==='full'){$('#menuStatus').textContent='Комната заполнена.'}
     });
   },()=>{
