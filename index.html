@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ГЕОСФЕРА · мультиплеер</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root{--navy:#071827;--navy2:#0c2338;--panel:#102a42;--line:#1d4266;--cream:#f3ead6;--ink:#e9e1cd;--mut:#8fa9c2;--nature:#25c3ae;--nation:#f2b134;--faith:#a495ff;--econ:#ef6d55;--shadow:0 18px 40px rgba(0,0,0,.45);--tw:132px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;overflow-x:hidden}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 20% -10%,#123a5c 0,transparent 60%),radial-gradient(900px 600px at 110% 20%,#14354f 0,transparent 55%),linear-gradient(160deg,#071827,#0a2033 55%,#071424)}
+.wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:14px 16px 40px}
+.menu{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px 20px;min-height:100vh;justify-content:center}
+.menu h1{font-size:32px;letter-spacing:4px;margin:0}
+.menu .subtitle{color:var(--mut);font-size:14px;letter-spacing:2px}
+.menu-btn{padding:16px 32px;font-size:16px;font-weight:700;border:none;border-radius:12px;cursor:pointer;transition:.2s;width:280px}
+.menu-btn.prim{background:linear-gradient(180deg,#25c3ae,#128b7c);color:#04211d}
+.menu-btn.sec{background:linear-gradient(180deg,#17405f,#12314b);color:var(--cream);border:1px solid #2c5c86}
+.menu-btn:hover{transform:translateY(-2px)}
+.room{display:none;flex-direction:column;align-items:center;gap:16px;padding:20px;min-height:100vh;justify-content:center}
+.room.on{display:flex}
+.room h2{margin:0;font-size:20px;letter-spacing:2px}
+#qrcode{background:#fff;padding:16px;border-radius:12px;margin:10px 0}
+.room-id{font-size:18px;font-weight:800;color:var(--nation);letter-spacing:2px}
+.room-info{color:var(--mut);font-size:13px;text-align:center}
+.players-list{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.player-tag{background:#0a1c2e;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px}
+.player-tag.bot{opacity:.6}
+.player-tag.you{border-color:var(--nature);background:#0d2e28}
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(180deg,#0f2c47,#0b2035);border:1px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:var(--shadow)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:44px;height:44px;color:var(--nation)}
+.logo h1{margin:0;font-size:24px;letter-spacing:4px;font-weight:800}
+.logo small{display:block;letter-spacing:2px;font-size:10px;color:var(--mut);text-transform:uppercase}
+.hstat{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:#0a1c2e;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:12px;color:var(--mut)}
+.chip b{color:var(--cream);font-size:16px;letter-spacing:1px}
+.btn{cursor:pointer;border:1px solid #2c5c86;background:linear-gradient(180deg,#17405f,#12314b);color:var(--cream);padding:9px 14px;border-radius:12px;font-size:13px;letter-spacing:.6px;transition:.15s}
+.btn:hover{background:linear-gradient(180deg,#1d5079,#153a58);transform:translateY(-1px)}
+.btn.prim{background:linear-gradient(180deg,#25c3ae,#128b7c);border-color:#3ee0cb;color:#04211d;font-weight:800}
+.btn.warn{background:linear-gradient(180deg,#f2b134,#c2851a);border-color:#ffcf6a;color:#2b1c00;font-weight:800}
+.btn.danger{background:linear-gradient(180deg,#ef6d55,#a83a2a);border-color:#ff8a75;color:#fff;font-weight:800}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:14px}
+.board{background:linear-gradient(180deg,#0b2033,#0a1a2a);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.table{background:linear-gradient(135deg,rgba(20,40,30,.9),rgba(10,25,18,.95)),repeating-linear-gradient(0deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px),repeating-linear-gradient(90deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px);border:3px solid #2a1f14;border-radius:16px;padding:20px;box-shadow:var(--shadow),inset 0 0 30px rgba(0,0,0,.4);position:relative;margin-bottom:14px}
+.table::before{content:"";position:absolute;inset:6px;border:1px solid rgba(243,234,214,.08);border-radius:10px;pointer-events:none}
+.community{display:flex;gap:10px;justify-content:center;align-items:center;min-height:160px;flex-wrap:wrap;padding:10px 0}
+.community .slot{width:90px;height:130px;border:2px dashed rgba(243,234,214,.2);border-radius:10px;display:grid;place-items:center;color:rgba(243,234,214,.25);font-size:11px;background:rgba(0,0,0,.15)}
+.table-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 4px}
+.table-info .label{font-size:11px;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
+.table-info .count{font-size:22px;font-weight:900;color:var(--nation)}
+.table-info .round-label{font-size:10px;color:var(--mut)}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.seat{background:#0a1c2c;border:1px solid var(--line);border-radius:14px;padding:10px;position:relative}
+.seat h3{margin:0 0 8px;font-size:13px;letter-spacing:1px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seat h3 .pts{margin-left:auto;color:var(--nation);font-weight:800}
+.seat.win{border-color:var(--nation);box-shadow:0 0 0 1px var(--nation),0 0 22px rgba(242,177,52,.25)}
+.seat.active{border-color:var(--nature);box-shadow:0 0 0 2px var(--nature)}
+.seat.folded{opacity:.45}
+.combo{font-size:11px;color:var(--mut);min-height:16px;margin-top:8px}
+.combo b{color:var(--cream)}
+.seat .status{position:absolute;top:-8px;right:10px;font-size:9px;font-weight:800;padding:2px 8px;border-radius:8px;letter-spacing:1px}
+.seat .status.out{background:var(--econ);color:#fff}
+.seat .status.stayed{background:var(--nature);color:#04211d}
+.tiles{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== КАРТА ===== */
+.tile{
+  position:relative;
+  width:var(--tw);
+  height:195px;
+  background:#f5edd6;
+  border-radius:14px;
+  box-shadow:0 6px 16px rgba(0,0,0,.35);
+  overflow:hidden;
+  flex-shrink:0;
+  user-select:none;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 0, transparent 18px, rgba(0,0,0,.04) 18px, rgba(0,0,0,.04) 19px),
+    radial-gradient(circle at 50% 50%, transparent 0, transparent 36px, rgba(0,0,0,.04) 36px, rgba(0,0,0,.04) 37px),
+    radial-gradient(circle at 50% 50%, transparent 0, transparent 54px, rgba(0,0,0,.04) 54px, rgba(0,0,0,.04) 55px),
+    radial-gradient(circle at 50% 50%, transparent 0, transparent 72px, rgba(0,0,0,.04) 72px, rgba(0,0,0,.04) 73px),
+    radial-gradient(circle at 50% 50%, transparent 0, transparent 90px, rgba(0,0,0,.04) 90px, rgba(0,0,0,.04) 91px),
+    #f5edd6;
+}
+/* Шестиугольник ранга (справа вверху) */
+.tile .rank{
+  position:absolute;
+  top:8px;right:8px;
+  width:38px;height:42px;
+  display:grid;place-items:center;
+  font-weight:900;font-size:18px;
+  color:#fff;
+  background:var(--c);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  z-index:3;
+  text-shadow:0 1px 2px rgba(0,0,0,.3);
+}
+/* Эмблема масти (слева вверху, вместо дырочки) */
+.tile .emb{
+  position:absolute;
+  top:8px;left:8px;
+  width:38px;height:42px;
+  color:var(--cd);
+  opacity:.9;
+  z-index:3;
+}
+/* Большая иконка объекта по центру */
+.tile .glyph{
+  position:absolute;
+  top:46%;left:50%;
+  transform:translate(-50%,-55%);
+  width:64px;height:64px;
+  color:var(--cd);
+  z-index:3;
+}
+/* Название объекта */
+.tile .nm{
+  position:absolute;
+  top:56%;left:50%;
+  transform:translateX(-50%);
+  width:92%;
+  text-align:center;
+  font-size:13px;
+  font-weight:800;
+  color:#1a1a1a;
+  line-height:1.15;
+  z-index:3;
+}
+/* Овал с метрикой */
+.tile .met{
+  position:absolute;
+  top:68%;left:50%;
+  transform:translateX(-50%);
+  font-size:11px;
+  font-weight:700;
+  color:#fff;
+  background:var(--cd);
+  border-radius:999px;
+  padding:4px 10px;
+  white-space:nowrap;
+  z-index:3;
+}
+/* Значок главной карты */
+.tile .crown{
+  position:absolute;
+  top:54px;right:10px;
+  width:18px;height:18px;
+  z-index:3;
+  opacity:.75;
+}
+.tile.rank-11 .crown{color:#cd7f32}
+.tile.rank-12 .crown{color:#c0c0c0}
+.tile.rank-13 .crown{color:#ffd700}
+/* Название масти (внутри нижней полосы) */
+.tile .sfp{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:22px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:2.5px;
+  text-transform:uppercase;
+  color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+  z-index:4;
+}
+/* Цветная полоса внизу */
+.tile::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:22px;
+  background:var(--c);
+  z-index:3;
+}
+
+/* ===== РУБАШКА ===== */
+.tile.back{
+  background:linear-gradient(145deg,#1e2e3e 0%,#0f1a24 40%,#1a2a38 70%,#0a141c 100%);
+  border:2px solid #2c3c4c;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.5);
+}
+.tile.back .back-globe{
+  width:72px;height:72px;
+  opacity:.9;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));
+}
+.tile.back .back-pattern{
+  position:absolute;inset:10px;
+  border:1px solid rgba(180,190,200,.15);
+  border-radius:8px;
+  background:
+    repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(180,190,200,.06) 8px,rgba(180,190,200,.06) 9px),
+    repeating-linear-gradient(-45deg,transparent,transparent 8px,rgba(180,190,200,.06) 8px,rgba(180,190,200,.06) 9px);
+}
+
+.you{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.you .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.you .head h3{margin:0;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+.hint{font-size:12px;color:var(--mut)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:linear-gradient(180deg,#0f2c47,#0a1c2c);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mut)}
+.score li{display:flex;align-items:center;gap:8px;list-style:none;padding:6px 0;border-bottom:1px dashed #17384f;font-size:13px}
+.score ul{margin:0;padding:0}
+.score .dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.score .val{margin-left:auto;font-weight:800;color:var(--cream)}
+.score li.me .dot{background:var(--nature)}
+.score li.lead .val{color:var(--nation)}
+.legend{display:grid;gap:6px;font-size:12px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c);flex:0 0 auto}
+.legend b{color:var(--cream)}
+.log{max-height:250px;overflow:auto;font-size:12px;display:flex;flex-direction:column;gap:7px}
+.log p{margin:0;padding:7px 9px;border-radius:10px;background:#0a1c2c;border-left:3px solid var(--line);color:#c9d8e6}
+.log p.w{border-left-color:var(--nation)}
+.log p b{color:#fff}
+@media(max-width:1000px){main{grid-template-columns:1fr}.seats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+.wrap{padding:8px}header.top{padding:8px 10px;gap:8px}.logo h1{font-size:18px}.logo svg{width:32px;height:32px}.chip{padding:4px 8px;font-size:10px}.btn{padding:6px 10px;font-size:11px}main{gap:8px;margin-top:8px}.board{padding:8px}.table{padding:12px;margin-bottom:8px}.community{min-height:110px;gap:6px}.community .slot,.community .tile{width:56px;height:82px}.community .tile .glyph{width:28px;height:28px}.community .tile .nm{font-size:7px}.community .tile .met{font-size:6px;padding:2px 5px}.community .tile .rank{width:22px;height:26px;font-size:11px}.community .tile .emb{width:22px;height:26px}.community .tile .sfp{font-size:5px;height:12px;letter-spacing:1px}.community .tile::after{height:12px}.community .tile .crown{width:10px;height:10px;top:34px;right:6px}.seats{grid-template-columns:repeat(2,1fr);gap:8px}.seat{padding:6px}.seat h3{font-size:11px;margin-bottom:4px}.seat .status{font-size:7px;padding:1px 5px;top:-6px;right:6px}.seat .tiles{gap:3px}.seat .combo{font-size:9px;margin-top:4px}.seat .tile{width:60px;height:90px}.seat .tile .glyph{width:30px;height:30px}.seat .tile .nm{font-size:7px}.seat .tile .met{font-size:6px;padding:2px 4px}.seat .tile .rank{width:22px;height:26px;font-size:11px}.seat .tile .emb{width:22px;height:26px}.seat .tile .sfp{font-size:5px;height:12px;letter-spacing:1px}.seat .tile::after{height:12px}.seat .tile .crown{width:10px;height:10px;top:34px;right:6px}.seat .tile .back-globe{width:32px;height:32px}.you{margin-top:8px;padding-top:8px}.you .head h3{font-size:12px}.hint{font-size:10px}.you .tile{width:80px;height:120px}.you .tile .glyph{width:40px;height:40px}.you .tile .nm{font-size:9px}.you .tile .met{font-size:8px;padding:3px 6px}.you .tile .rank{width:26px;height:30px;font-size:13px}.you .tile .emb{width:26px;height:30px}.you .tile .sfp{font-size:6px;height:14px}.you .tile::after{height:14px}.you .tile .crown{width:12px;height:12px;top:40px;right:8px}.you .tile .back-globe{width:44px;height:44px}.controls{gap:6px}.controls .btn{flex:1;min-width:0;padding:8px 6px;font-size:11px;text-align:center}aside{gap:8px}.card{padding:10px}.card h4{font-size:10px;margin-bottom:6px}.score li{font-size:11px;padding:4px 0}.legend{font-size:10px}.legend div{gap:4px}.log{max-height:180px;font-size:11px}.log p{padding:5px 7px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<div id="menuScreen" class="menu">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><path d="m12 4 2 6-2 10-2-10z" fill="currentColor" stroke="none" opacity=".55"/></svg>
+    <div><h1>ГЕОСФЕРА</h1><small class="subtitle">карточная игра · 8 класс</small></div>
+  </div>
+  <button class="menu-btn prim" id="btnCreate">Создать комнату</button>
+  <button class="menu-btn sec" id="btnJoin">Присоединиться по коду</button>
+</div>
+
+<div id="roomScreen" class="room">
+  <h2>Комната создана</h2>
+  <div id="qrcode"></div>
+  <div class="room-id" id="roomId">—</div>
+  <div class="room-info">Отсканируйте QR-код камерой телефона<br>или введите код ниже</div>
+  <div class="players-list" id="playersList"></div>
+  <button class="menu-btn prim" id="btnStart" style="display:none">Начать игру</button>
+</div>
+
+<div class="wrap" id="gameScreen" style="display:none">
+<header class="top">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><path d="m12 4 2 6-2 10-2-10z" fill="currentColor" stroke="none" opacity=".55"/></svg>
+    <div><h1>ГЕОСФЕРА</h1><small>карточная игра · 8 класс</small></div>
+  </div>
+  <div class="hstat">
+    <div class="chip">Раунд <b id="roundN">1</b>/<span id="roundMax">5</span></div>
+    <div class="chip">Фаза <b id="phaseN">Раздача</b></div>
+  </div>
+</header>
+
+<main>
+  <section class="board">
+    <div class="table">
+      <div class="table-info">
+        <div>
+          <div class="label">Общие карты</div>
+          <div class="count"><span id="commCount">0</span> / 4</div>
+        </div>
+        <div style="text-align:right">
+          <div class="round-label" id="roundLabel">Ожидание...</div>
+          <div class="round-label" id="voteLabel"></div>
+        </div>
+      </div>
+      <div class="community" id="community">
+        <div class="slot">1</div>
+        <div class="slot">2</div>
+        <div class="slot">3</div>
+        <div class="slot">4</div>
+      </div>
+    </div>
+
+    <div class="seats" id="seats"></div>
+
+    <div class="you">
+      <div class="head">
+        <h3>Ваши карты</h3>
+        <span class="hint" id="liveCombo">—</span>
+      </div>
+      <div class="tiles" id="myTiles"></div>
+      <div class="controls">
+        <button class="btn prim" id="bStay">Остаться</button>
+        <button class="btn danger" id="bFold">Выйти</button>
+        <button class="btn" id="bNext" style="display:none">Следующий раунд →</button>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h4>Счёт</h4>
+      <div class="score" id="scores"></div>
+    </div>
+    <div class="card">
+      <h4>Старшинство сфер</h4>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card">
+      <h4>Хроника раунда</h4>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</main>
+</div>
+
+<script>
+const HEX='M12 2.5 3.8 7.25V16.75L12 21.5 20.2 16.75V7.25Z';
+const EMB={
+  nature:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M7.6 15.2 11 9.4l2 3.2 1.4-2 2 4.6z"/><path d="M6.6 17.6c1.4-1.1 2.8.9 4.2 0s2.8-1.1 4.2 0"/><circle cx="12" cy="6.6" r="1.5"/></svg>`,
+  nation:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><circle cx="12" cy="13" r="3.6"/><path d="M8.4 13h7.2M12 9.4c1.8 2 1.8 5.2 0 7.2M12 9.4c-1.8 2-1.8 5.2 0 7.2"/><circle cx="12" cy="6.2" r=".9"/><circle cx="8.2" cy="7.4" r=".9"/><circle cx="15.8" cy="7.4" r=".9"/></svg>`,
+  faith:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M8.4 16.6c1.2-.6 2.4-.6 3.6 0 1.2-.6 2.4-.6 3.6 0"/><path d="M8.4 16.6v-2.4c1.2-.6 2.4-.6 3.6 0v2.4M15.6 16.6v-2.4c-1.2-.6-2.4-.6-3.6 0v2.4"/><path d="M12 11.4V8.6M9.6 9.4 12 6.4l2.4 3M6.8 11.6l1.4-1.6M17.2 11.6l-1.4-1.6"/></svg>`,
+  econ:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="${HEX}"/><path d="M10.4 17.4 12.6 7.6l2.2 9.8M11.2 13.4h2.8"/><path d="M7.6 17.4v-4h2.2v4"/><circle cx="7.2" cy="10.6" r="1.5"/><path d="M6 19.4h12"/></svg>`
+};
+const SPHERES={
+  nature:{name:'Стихия',what:'природные объекты',w:4,c:'var(--nature)',cd:'#0d5a52',hex:'#25c3ae'},
+  nation:{name:'Народ',what:'нации и народы',w:3,c:'var(--nation)',cd:'#7a5205',hex:'#f2b134'},
+  faith:{name:'Дух',what:'религии мира',w:2,c:'var(--faith)',cd:'#3a2c7a',hex:'#a495ff'},
+  econ:{name:'Хозяйство',what:'экономика и ресурсы',w:1,c:'var(--econ)',cd:'#8c3122',hex:'#ef6d55'}
+};
+const IC={
+  lake:`<path d="M3 9c3-2 6 2 9 0s6-2 9 0M3 13c3-2 6 2 9 0s6-2 9 0"/><path d="M12 15v6m0 0-2-2m2 2 2-2"/>`,
+  fall:`<path d="M4 5h4v15M16 5h4v15"/><path d="M10 5v13M12 5v15M14 5v13"/><path d="M4 21h16"/>`,
+  peak2:`<path d="M2 20 8 8l3.4 4.6L15 6l7 14z"/><path d="M6.4 11.2 8 8l1.7 2.3M13.6 8.4 15 6l1.6 2.6"/>`,
+  volc:`<path d="M3 20 9 8l3 3.6L15 8l6 12z"/><path d="M9 8 7.6 4.6M12 6.2 11.6 2.6M15 8l1.6-3.4"/>`,
+  flag:`<path d="M2 20 11 5l4.4 6.4L19 8l3 12z"/><path d="M11 5V2h3.4l-1.2 1.6L14.4 5"/>`,
+  river:`<path d="M5 3c0 5 7 4 7 9s7 4 7 9"/><path d="M12 8c-3 1-4 3-4 5M12 14c3-1 4-3 4-5"/>`,
+  dune:`<path d="M2 17c3-3 6 1 9-1s5-4 11-2"/><path d="M2 21h20"/><circle cx="17.5" cy="6.5" r="2.6"/>`,
+  coral:`<path d="M12 20v-6m0 0-3.4-3.4M12 14l3.4-3.4M12 14V9"/><circle cx="12" cy="7" r="1.6"/><circle cx="8" cy="9.6" r="1.3"/><circle cx="16" cy="9.6" r="1.3"/><path d="M3 20.5c2-1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0"/>`,
+  waves:`<path d="M2 7c3-3 6 3 9 0s6-3 9 0"/><path d="M2 12c3-3 6 3 9 0s6-3 9 0"/><path d="M2 17c3-3 6 3 9 0s6-3 9 0"/>`,
+  shield:`<path d="M12 3.2 19.6 6v6.2c0 4-3.6 6.8-7.6 8.6-4-1.8-7.6-4.6-7.6-8.6V6z"/><path d="M4.8 9.4h14.4M5.6 13.6h12.8"/>`,
+  isles:`<circle cx="12" cy="7.6" r="3.4"/><path d="M3.6 14.4c2 2 4-1 6 1s4.6 1 6.4-1 4.4.6 4.4.6"/><path d="M6 19.4c3.4 1.2 8.6 1.2 12 0"/>`,
+  birch:`<path d="M12 21V5"/><path d="M12 8c-2.2 0-3.4-1.2-3.4-3.2C10.8 4.8 12 6 12 8zM12 8c2.2 0 3.4-1.2 3.4-3.2C13.2 4.8 12 6 12 8zM12 13.6c-2.2 0-3.4-1.2-3.4-3.2 2.2 0 3.4 1.2 3.4 3.2zM12 13.6c2.2 0 3.4-1.2 3.4-3.2-2.2 0-3.4 1.2-3.4 3.2z"/><path d="M5 21h14"/>`,
+  leaf:`<path d="M20.4 3.6c-8.6 1-13.6 6-15 14 8.6-1 13.6-6 15-14z"/><path d="M5.4 17.6 20.4 3.6"/>`,
+  delta:`<path d="M12 3.4v5.6"/><path d="M12 9c-3 2-5 5-6 9M12 9v12M12 9c3 2 5 5 6 9"/><path d="M4 21h16"/>`,
+  palm:`<path d="M3.6 18.4c3-2.2 6.4 0 9.4-1.2s6-3.2 7.4-1.2"/><path d="M14.6 17.2c-.4-5 .6-8.4 2.6-11.4"/><path d="M17.2 5.8c-2.2 0-3.4 1.2-4.4 3.2M17.2 5.8c2.2 0 3.4 1.2 4.4 3.2M17.2 5.8c0-2.2-1-3.4-2.6-4"/>`,
+  sail:`<path d="M4.4 16.6h15.2l-2.2 4H6.6z"/><path d="M12 16.6V4"/><path d="M12 6.4c3.8 1.6 5.6 5.6 6 10.2h-6z"/>`,
+  pagoda:`<path d="M6.4 9h11.2M5 14h14M3.6 19.4h16.8"/><path d="M8.4 9V6.4L12 3.6l3.6 2.8V9M8.4 14v-2.2h7.2V14M7.2 19.4v-3.2h9.6v3.2"/>`,
+  feather:`<path d="M12 21V10"/><ellipse cx="12" cy="7" rx="4" ry="5"/><circle cx="12" cy="7" r="1.7"/>`,
+  flame:`<path d="M12 20c2.6 0 4.4-1.9 4.4-4.4C16.4 12 12 10.4 12 5c-1.4 2.8-4.4 4.4-4.4 8.4C7.6 17 9.4 20 12 20z"/><path d="M7 21h10"/>`,
+  lotus:`<path d="M12 19c-4 0-7-2.2-7-5 2 0 3.2.6 4.2 1.6-.6-3.2 1-6.2 2.8-8.2 1.8 2 3.4 5 2.8 8.2 1-1 2.2-1.6 4.2-1.6 0 2.8-3 5-7 5z"/>`,
+  star6:`<path d="M12 3.4 19.4 16.4H4.6z"/><path d="M12 20.6 4.6 7.6h14.8z"/>`,
+  chakram:`<circle cx="12" cy="12" r="4"/><path d="M12 3.6v3.2M12 17.2v3.2M5.6 8.4c-1.8 2.8-1.8 4.8 0 7.6M18.4 8.4c1.8 2.8 1.8 4.8 0 7.6"/>`,
+  yinyang:`<circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 0 0 16.4 4.1 4.1 0 0 0 0-8.2 4.1 4.1 0 0 1 0-8.2z"/><circle cx="12" cy="8" r="1"/><circle cx="12" cy="16" r="1"/>`,
+  wheel:`<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.8v4.4M12 15.8v4.4M3.8 12h4.4M15.8 12h4.4M6.2 6.2l3.1 3.1M14.7 14.7l3.1 3.1M17.8 6.2l-3.1 3.1M9.3 14.7l-3.1 3.1"/>`,
+  spiral:`<path d="M8.6 16.4a4.4 4.4 0 1 0 4.4-4.4 3 3 0 1 0-3 3"/><circle cx="17" cy="6.6" r="1.4"/><path d="M13.6 11.6c2.4.2 4.4 1.6 5.4 3.8"/>`,
+  crescent:`<path d="M16.6 4.2a8 8 0 1 0 0 15.6 6.4 6.4 0 0 1 0-15.6z"/><path d="m20.4 9.2.9 2 2.1.3-1.6 1.5.4 2.1-1.8-1-1.8 1 .4-2.1-1.6-1.5 2.1-.3z"/>`,
+  cross:`<path d="M12 3.4v17M6.6 9h10.8"/><path d="M7.6 21v-5.6a4.4 4.4 0 0 1 8.8 0V21"/>`,
+  pod:`<path d="M12 3.4c3.8 0 6 4 6 8.6s-2.2 8.6-6 8.6-6-4-6-8.6 2.2-8.6 6-8.6z"/><path d="M12 3.4v17.2M8.6 6.4c1 5.6 1 9.6 0 13.4M15.4 6.4c-1 5.6-1 9.6 0 13.4"/>`,
+  bean:`<ellipse cx="12" cy="13" rx="5.6" ry="7.6"/><path d="M8.8 7.4c3.4 3.4 3.4 8.4 6.6 11.6"/><path d="M14.6 4.6c1.8-.6 3.4 0 4 1.6-1.8.6-3.4 0-4-1.6z"/>`,
+  boll:`<circle cx="8.2" cy="11.6" r="3"/><circle cx="15.8" cy="11.6" r="3"/><circle cx="12" cy="8.2" r="3"/><circle cx="12" cy="14.4" r="3"/><path d="M12 17.4V21M9.6 21h4.8"/>`,
+  wheat:`<path d="M12 21V8"/><path d="M12 8c0-2.2 1.2-3.4 3.4-4.4 0 2.2-1.2 3.4-3.4 4.4zM12 8c0-2.2-1.2-3.4-3.4-4.4 0 2.2 1.2 3.4 3.4 4.4zM12 13c0-2.2 1.2-3.4 3.4-4.4 0 2.2-1.2 3.4-3.4 4.4zM12 13c0-2.2-1.2-3.4-3.4-4.4 0 2.2 1.2 3.4 3.4 4.4zM12 18c0-2.2 1.2-3.4 3.4-4.4 0 2.2-1.2 3.4-3.4 4.4zM12 18c0-2.2-1.2-3.4-3.4-4.4 0 2.2 1.2 3.4 3.4 4.4z"/>`,
+  rice:`<path d="M5.6 21c2-8.4 6.4-13 13-15.6"/><path d="M13 8.4c1-2 3-2.6 4.4-1.6M10.4 12.6c1-2 3-2.6 4.4-1.6M8 17c1-2 3-2.6 4.4-1.6"/>`,
+  ingot:`<path d="M3 18.4 6.6 12h4.2l-2.4 6.4z"/><path d="M10.6 18.4 14.2 12h4.2l-2.4 6.4z"/><path d="M2.4 21h19.2"/><path d="M14.2 8.4c2-2 4.4-2.4 6.4-1"/>`,
+  coal:`<path d="M4.4 19.6 6.6 14l4.2 1.2L12.4 10l4.4 2.2 2.4-3.4 2 10.8z"/><path d="M13.6 7.6 16.4 4M18.4 8.4 21.4 6.6"/>`,
+  gas:`<path d="M12 20c2.6 0 4.4-1.9 4.4-4.4C16.4 12 12 10.4 12 5.6c-1.4 2.8-4.4 4.4-4.4 8.4C7.6 18 9.4 20 12 20z"/><path d="M3.6 21.4h16.8"/><path d="M12 12.6c.8 1 1 1.8.6 2.8"/>`,
+  derrick:`<path d="M12 3 6.4 21M12 3l5.6 18M8.4 14h7.2M9.6 9h4.8"/><path d="M12 3v-1"/><path d="M18.6 18.6c1.4-1.8 2.4-3 2.4-4.2a2.4 2.4 0 0 0-4.8 0c0 1.2 1 2.4 2.4 4.2z"/>`,
+  glacier:`<path d="M2 18 6 8l3 4 4-8 5 10 4-2v6z"/><path d="M6 8l-2 10M13 4l-2 14M18 12l-1 8"/>`,
+  trench:`<path d="M2 6c4 2 6 8 10 10s6-2 10-4"/><path d="M2 10c4 2 6 8 10 10s6-2 10-4"/><path d="M12 2v20"/>`,
+  continent:`<path d="M3 12c3-4 6-2 9 0s6 2 9-2"/><path d="M3 16c3-4 6-2 9 0s6 2 9-2"/><circle cx="12" cy="12" r="8"/>`,
+  empire:`<path d="M12 2l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 9l6-1z"/>`,
+  factory:`<path d="M4 20V10l4-2v12M8 20V8l4-3v15M12 20V6l4-2v16M16 20V12l4-3v11"/><path d="M6 10l2-2M10 8l2-2M14 6l2-2"/>`,
+  globe:`<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5 5l14 14M19 5 5 19"/>`,
+  crown:`<path d="M2 18l2-10 4 4 4-8 4 8 4-4 2 10z"/><path d="M4 18h16"/>`,
+  medal:`<circle cx="12" cy="14" r="6"/><path d="M9 8l3-6 3 6"/><path d="M12 11v6M9 14h6"/>`,
+  trophy:`<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 4H4v3a3 3 0 0 0 3 3M17 4h3v3a3 3 0 0 1-3 3"/>`,
+  drop:`<path d="M12 2c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/><path d="M9 13h6M12 10v6"/>`
+};
+const svg=(d,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+
+const TILES=[
+  {id:'baykal',s:'nature',r:1,n:'Озеро Байкал',m:'1642 м',ic:'lake'},
+  {id:'angel',s:'nature',r:2,n:'Водопад Анхель',m:'1054 м',ic:'fall'},
+  {id:'elbrus',s:'nature',r:3,n:'Гора Эльбрус',m:'5642 м',ic:'peak2'},
+  {id:'kilim',s:'nature',r:4,n:'Килиманджаро',m:'5895 м',ic:'volc'},
+  {id:'everest',s:'nature',r:5,n:'Джомолунгма',m:'8849 м',ic:'flag'},
+  {id:'amazon',s:'nature',r:6,n:'Река Амазонка',m:'6992 км',ic:'river'},
+  {id:'sahara',s:'nature',r:7,n:'Пустыня Сахара',m:'9,2 млн км²',ic:'dune'},
+  {id:'reef',s:'nature',r:8,n:'Б. Барьерный риф',m:'2300 км',ic:'coral'},
+  {id:'pacific',s:'nature',r:9,n:'Тихий океан',m:'178,7 млн км²',ic:'waves'},
+  {id:'antarctic',s:'nature',r:10,n:'Антарктида',m:'14,2 млн км²',ic:'glacier'},
+  {id:'mariana',s:'nature',r:11,n:'Марианская впадина',m:'10 994 м',ic:'trench',main:true},
+  {id:'earth',s:'nature',r:12,n:'Земля',m:'510 млн км²',ic:'globe',main:true},
+  {id:'universe',s:'nature',r:13,n:'Вселенная',m:'93 млрд св. лет',ic:'continent',main:true},
+  {id:'de',s:'nation',r:1,n:'Немцы',m:'≈85 млн',ic:'shield'},
+  {id:'jp',s:'nation',r:2,n:'Японцы',m:'≈124 млн',ic:'isles'},
+  {id:'ru',s:'nation',r:3,n:'Русские',m:'≈130 млн',ic:'birch'},
+  {id:'br',s:'nation',r:4,n:'Бразильцы',m:'≈213 млн',ic:'leaf'},
+  {id:'bn',s:'nation',r:5,n:'Бенгальцы',m:'≈272 млн',ic:'delta'},
+  {id:'ar',s:'nation',r:6,n:'Арабы',m:'≈450 млн',ic:'palm'},
+  {id:'hi',s:'nation',r:7,n:'Хиндустанцы',m:'≈600 млн',ic:'sail'},
+  {id:'ha',s:'nation',r:8,n:'Хань (китайцы)',m:'≈1,42 млрд',ic:'pagoda'},
+  {id:'in',s:'nation',r:9,n:'Индийцы',m:'≈1,45 млрд',ic:'feather'},
+  {id:'african',s:'nation',r:10,n:'Африканцы',m:'≈1,4 млрд',ic:'continent'},
+  {id:'asian',s:'nation',r:11,n:'Азиаты',m:'≈4,7 млрд',ic:'empire',main:true},
+  {id:'humanity',s:'nation',r:12,n:'Человечество',m:'≈8 млрд',ic:'globe',main:true},
+  {id:'ancestors',s:'nation',r:13,n:'Предки',m:'100+ млрд',ic:'crown',main:true},
+  {id:'zro',s:'faith',r:1,n:'Зороастризм',m:'≈120 тыс.',ic:'flame'},
+  {id:'jai',s:'faith',r:2,n:'Джайнизм',m:'≈4,7 млн',ic:'lotus'},
+  {id:'jud',s:'faith',r:3,n:'Иудаизм',m:'≈15,7 млн',ic:'star6'},
+  {id:'sik',s:'faith',r:4,n:'Сикхизм',m:'≈32 млн',ic:'chakram'},
+  {id:'tao',s:'faith',r:5,n:'Даосизм',m:'≈170 млн',ic:'yinyang'},
+  {id:'bud',s:'faith',r:6,n:'Буддизм',m:'≈535 млн',ic:'wheel'},
+  {id:'hin',s:'faith',r:7,n:'Индуизм',m:'≈1,25 млрд',ic:'spiral'},
+  {id:'isl',s:'faith',r:8,n:'Ислам',m:'≈1,9 млрд',ic:'crescent'},
+  {id:'chr',s:'faith',r:9,n:'Христианство',m:'≈2,4 млрд',ic:'cross'},
+  {id:'abraham',s:'faith',r:10,n:'Авраамические',m:'≈5,5 млрд',ic:'star6'},
+  {id:'eastern',s:'faith',r:11,n:'Восточные',m:'≈2 млрд',ic:'wheel',main:true},
+  {id:'monotheism',s:'faith',r:12,n:'Монотеизм',m:'≈6 млрд',ic:'medal',main:true},
+  {id:'spirituality',s:'faith',r:13,n:'Духовность',m:'≈8 млрд',ic:'crown',main:true},
+  {id:'cocoa',s:'econ',r:1,n:'Какао-бобы',m:'≈15 млрд $',ic:'pod'},
+  {id:'coffee',s:'econ',r:2,n:'Кофе',m:'≈45 млрд $',ic:'bean'},
+  {id:'cotton',s:'econ',r:3,n:'Хлопок',m:'≈80 млрд $',ic:'boll'},
+  {id:'wheat',s:'econ',r:4,n:'Пшеница',m:'≈120 млрд $',ic:'wheat'},
+  {id:'rice',s:'econ',r:5,n:'Рис',m:'≈200 млрд $',ic:'rice'},
+  {id:'copper',s:'econ',r:6,n:'Медь',m:'≈250 млрд $',ic:'ingot'},
+  {id:'coal',s:'econ',r:7,n:'Уголь',m:'≈400 млрд $',ic:'coal'},
+  {id:'gas',s:'econ',r:8,n:'Природный газ',m:'≈600 млрд $',ic:'gas'},
+  {id:'oil',s:'econ',r:9,n:'Нефть',m:'≈2 трлн $',ic:'derrick'},
+  {id:'industry',s:'econ',r:10,n:'Промышленность',m:'≈15 трлн $',ic:'factory'},
+  {id:'trade',s:'econ',r:11,n:'Мировая торговля',m:'≈32 трлн $',ic:'globe',main:true},
+  {id:'gdp',s:'econ',r:12,n:'Мировой ВВП',m:'≈105 трлн $',ic:'medal',main:true},
+  {id:'wealth',s:'econ',r:13,n:'Мировое богатство',m:'≈450 трлн $',ic:'trophy',main:true}
+];
+
+const LEVELS=[
+  {lv:0,name:'Ориентир',pts:4},
+  {lv:1,name:'Пара',pts:8},
+  {lv:2,name:'Две пары',pts:15},
+  {lv:3,name:'Тройка',pts:25},
+  {lv:4,name:'Траектория',pts:35},
+  {lv:5,name:'Путь',pts:45},
+  {lv:6,name:'Шёлковый путь',pts:60},
+  {lv:7,name:'Атлас сфер',pts:80},
+  {lv:8,name:'Атлас сфер мира',pts:100}
+];
+const ROUNDS=5;
+
+const $=(s,r=document)=>r.querySelector(s);
+const wt=t=>t.r*10+SPHERES[t.s].w;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function evaluate(tiles){
+  if(tiles.length<4) return {lv:0,key:[0],name:'Мало карт',pts:0,top:tiles[0]||null,desc:'—',cards:[]};
+  let bestLv=-1,bestKey=[],bestCards=[];
+  for(let i=0;i<tiles.length;i++){
+    for(let j=i+1;j<tiles.length;j++){
+      for(let k=j+1;k<tiles.length;k++){
+        for(let l=k+1;l<tiles.length;l++){
+          const four=[tiles[i],tiles[j],tiles[k],tiles[l]];
+          const result=evalFour(four);
+          if(compareKeys(result.key,bestKey)>0){
+            bestLv=result.lv;bestKey=result.key;bestCards=four;
+          }
+        }
+      }
+    }
+  }
+  const top=tiles.reduce((a,b)=>wt(b)>wt(a)?b:a);
+  let res={lv:bestLv,key:bestKey,name:LEVELS[bestLv].name,pts:LEVELS[bestLv].pts,top,desc:describe(bestLv,bestCards),cards:bestCards};
+  return checkAtlasWorld(tiles,res);
+}
+
+function evalFour(four){
+  const cR={},cS={};
+  four.forEach(t=>{cR[t.r]=(cR[t.r]||0)+1;cS[t.s]=(cS[t.s]||0)+1});
+  const counts=Object.values(cR).sort((a,b)=>b-a);
+  const ranks=[...new Set(four.map(t=>t.r))].sort((a,b)=>a-b);
+  const flush=Object.keys(cS).length===1;
+  const straight=ranks.length===4&&ranks[3]-ranks[0]===3;
+  const weights=four.map(wt).sort((a,b)=>b-a);
+  if(counts[0]===4) return {lv:7,key:[7,ranks[0],...weights]};
+  if(straight&&flush) return {lv:6,key:[6,ranks[3],...weights]};
+  if(flush) return {lv:5,key:[5,...weights]};
+  if(straight) return {lv:4,key:[4,ranks[3],...weights]};
+  if(counts[0]===3) return {lv:3,key:[3,ranks[0],...weights]};
+  if(counts[0]===2&&counts[1]===2) return {lv:2,key:[2,ranks[0],ranks[2],...weights]};
+  if(counts[0]===2) return {lv:1,key:[1,ranks[0],...weights]};
+  return {lv:0,key:[0,...weights]};
+}
+
+function checkAtlasWorld(tiles,fourEval){
+  if(fourEval.lv===7){
+    const quadRank=fourEval.key[1];
+    const hasLower=tiles.some(t=>t.r===quadRank-1);
+    if(hasLower) return {lv:8,key:[8,quadRank,...fourEval.key.slice(2)],name:LEVELS[8].name,pts:LEVELS[8].pts,top:fourEval.top,desc:describe(8,fourEval.cards),cards:fourEval.cards};
+  }
+  return fourEval;
+}
+
+function compareKeys(a,b){
+  const n=Math.max(a.length,b.length);
+  for(let i=0;i<n;i++){const x=a[i]??-1,y=b[i]??-1;if(x!==y)return x-y}
+  return 0;
+}
+
+function describe(lv,tiles){
+  const s=n=>SPHERES[n].name;
+  const cR={};
+  tiles.forEach(t=>{cR[t.r]=(cR[t.r]||0)+1});
+  const counts=Object.entries(cR).sort((a,b)=>b[1]-a[1]);
+  const ranks=[...new Set(tiles.map(t=>t.r))].sort((a,b)=>a-b);
+  switch(lv){
+    case 8:{const r=counts[0][0];return `4 ранга ${r} + ранг ${r-1}`}
+    case 7:{const r=counts[0][0];return `4 ранга ${r}`}
+    case 6:{return `4 подряд ${ranks[0]}→${ranks[3]} сферы «${s(tiles[0].s)}»`}
+    case 5:{return `4 сферы «${s(tiles[0].s)}»`}
+    case 4:{return `4 подряд ${ranks[0]}→${ranks[3]}`}
+    case 3:{return `3 ранга ${counts[0][0]}`}
+    case 2:{return `пары ${counts[0][0]} и ${counts[1][0]}`}
+    case 1:{return `пара ${counts[0][0]}`}
+    default:return `старшая — ${tiles.reduce((a,b)=>wt(b)>wt(a)?b:a).n}`;
+  }
+}
+
+function beats(a,b){
+  if(a.lv!==b.lv)return a.lv>b.lv;
+  return compareKeys(a.key,b.key)>0;
+}
+
+let peer=null,conn=null,isHost=false,roomId='';
+const players=[];
+
+$('#btnCreate').onclick=()=>{
+  isHost=true;
+  roomId='geo-'+Math.random().toString(36).substr(2,6);
+  peer=new Peer(roomId,{host:'0.peerjs.com',port:443,secure:true});
+  peer.on('open',id=>{
+    $('#menuScreen').style.display='none';
+    $('#roomScreen').classList.add('on');
+    $('#roomId').textContent=id;
+    new QRCode(document.getElementById('qrcode'),{text:window.location.href.split('?')[0]+'?room='+id,width:200,height:200});
+    players.push({id:id,name:'Вы',isBot:false,isHost:true});
+    updatePlayersList();
+    for(let i=1;i<4;i++){
+      players.push({id:'bot'+i,name:['Экватор','Муссон','Таймыр'][i-1],isBot:true});
+    }
+    updatePlayersList();
+    $('#btnStart').style.display='block';
+  });
+  peer.on('connection',c=>{
+    conn=c;
+    conn.on('open',()=>{conn.on('data',data=>handleData(data))});
+  });
+};
+
+$('#btnJoin').onclick=()=>{
+  const id=prompt('Введите ID комнаты:');
+  if(!id) return;
+  joinRoom(id);
+};
+
+function joinRoom(id){
+  roomId=id;
+  peer=new Peer({host:'0.peerjs.com',port:443,secure:true});
+  peer.on('open',id=>{
+    conn=peer.connect(roomId);
+    conn.on('open',()=>{
+      $('#menuScreen').style.display='none';
+      $('#gameScreen').style.display='block';
+      conn.send({type:'join',id:id,name:'Игрок'});
+    });
+  });
+}
+
+$('#btnStart').onclick=()=>{
+  $('#roomScreen').classList.remove('on');
+  $('#gameScreen').style.display='block';
+  newRound();
+};
+
+function updatePlayersList(){
+  $('#playersList').innerHTML=players.map((p,i)=>
+    `<div class="player-tag ${p.isBot?'bot':''} ${i===0?'you':''}">${p.name}${p.isBot?' (бот)':''}</div>`
+  ).join('');
+}
+
+function handleData(data){
+  if(data.type==='join'){
+    const botIdx=players.findIndex(p=>p.isBot);
+    if(botIdx>=0){
+      players[botIdx]={id:data.id,name:data.name,isBot:false};
+    }
+    updatePlayersList();
+  }
+}
+
+const state={round:1,phase:'vote',deck:[],community:[],log:[],currentPlayer:0,voteRound:0,
+  seats:[{n:'Вы (штурман)',me:true,score:0,hand:[],folded:false,res:null,voted:false},
+         {n:'Экватор',score:0,hand:[],folded:false,res:null,voted:false,isBot:true},
+         {n:'Муссон',score:0,hand:[],folded:false,res:null,voted:false,isBot:true},
+         {n:'Таймыр',score:0,hand:[],folded:false,res:null,voted:false,isBot:true}]};
+
+function tileHTML(t,opt={}){
+  const sp=SPHERES[t.s];
+  const isMain=t.main;
+  const crownSVG=isMain?`<div class="crown">${svg(IC.drop)}</div>`:'';
+  return `<div class="tile rank-${t.r} ${opt.cls||''}" data-sphere="${t.s}" ${opt.i!==undefined?`data-i="${opt.i}"`:''}
+    style="--c:${sp.hex};--cd:${sp.cd}">
+    <div class="rank">${t.r}</div>
+    <div class="emb">${EMB[t.s]}</div>
+    ${crownSVG}
+    <div class="glyph">${svg(IC[t.ic])}</div>
+    <div class="nm">${t.n}</div>
+    <div class="met">${t.m}</div>
+    <div class="sfp">${sp.name}</div>
+  </div>`;
+}
+
+function backHTML(){
+  return `<div class="tile back">
+    <div class="back-pattern"></div>
+    <svg class="back-globe" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="sg" cx="40%" cy="35%">
+          <stop offset="0%" stop-color="#e8e8e8"/>
+          <stop offset="40%" stop-color="#b0b0b0"/>
+          <stop offset="75%" stop-color="#787878"/>
+          <stop offset="100%" stop-color="#484848"/>
+        </radialGradient>
+        <radialGradient id="sg2" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.3)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="44" fill="url(#sg)" stroke="#2a2a2a" stroke-width="1.5"/>
+      <circle cx="50" cy="50" r="44" fill="url(#sg2)"/>
+      <path d="M50 6 Q28 28 28 50 Q28 72 50 94 Q72 72 72 50 Q72 28 50 6" fill="none" stroke="#2a2a2a" stroke-width="1.2"/>
+      <ellipse cx="50" cy="50" rx="44" ry="18" fill="none" stroke="#2a2a2a" stroke-width="1.2"/>
+      <path d="M6 50 Q28 32 50 32 Q72 32 94 50 Q72 68 50 68 Q28 68 6 50" fill="none" stroke="#2a2a2a" stroke-width="1"/>
+      <line x1="50" y1="6" x2="50" y2="94" stroke="#2a2a2a" stroke-width="0.8"/>
+      <ellipse cx="50" cy="50" rx="22" ry="44" fill="none" stroke="#2a2a2a" stroke-width="0.8"/>
+    </svg>
+  </div>`;
+}
+
+function render(){
+  $('#roundN').textContent=state.round;$('#roundMax').textContent=ROUNDS;
+  $('#phaseN').textContent={vote:'Голосование',reveal:'Вскрытие',over:'Итог'}[state.phase];
+  $('#commCount').textContent=state.community.length;
+  
+  const phaseText=state.phase==='vote'?`Голосование ${state.voteRound}/5`:state.phase==='reveal'?'Вскрытие!':'Итог';
+  $('#roundLabel').textContent=phaseText;
+  $('#voteLabel').textContent=state.community.length>0?`На столе: ${state.community.length} карт`:'';
+  
+  const comm=$('#community');
+  comm.innerHTML='';
+  for(let i=0;i<4;i++){
+    if(i<state.community.length){
+      const div=document.createElement('div');
+      div.innerHTML=tileHTML(state.community[i]);
+      comm.appendChild(div.firstElementChild);
+    }else{
+      const slot=document.createElement('div');
+      slot.className='slot';slot.textContent=i+1;
+      comm.appendChild(slot);
+    }
+  }
+  
+  $('#seats').innerHTML=state.seats.map((s,i)=>{
+    const isActive=i===state.currentPlayer&&(state.phase==='vote');
+    let handHTML;
+    if(state.phase==='reveal'||state.phase==='over'){
+      handHTML=s.hand.map((t,j)=>tileHTML(t,{i:j})).join('');
+    }else{
+      handHTML=s.hand.map(()=>backHTML()).join('');
+    }
+    const combo=s.res?`<b>${s.res.name}</b> · ${s.res.desc}`:'';
+    let status='';
+    if(s.folded) status='<div class="status out">ВЫШЕЛ</div>';
+    else if(s.voted) status='<div class="status stayed">ОСТАЛСЯ</div>';
+    return `<div class="seat ${s.win?'win':''} ${isActive?'active':''} ${s.folded?'folded':''}">
+      ${status}
+      <h3><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${['#25c3ae','#f2b134','#a495ff','#ef6d55'][i]}"></span>${s.n}
+        <span class="pts">${s.score} очк.</span></h3>
+      <div class="tiles">${handHTML}</div>
+      <div class="combo">${combo}</div>
+    </div>`}).join('');
+  
+  const me=state.seats[0];
+  $('#myTiles').innerHTML=me.hand.map((t,i)=>tileHTML(t,{i})).join('');
+  const eval_=me.hand.length&&state.community.length>=1?evaluate([...me.hand,...state.community]):null;
+  $('#liveCombo').innerHTML=eval_&&eval_.lv>0?`Ваша комбинация: <b style="color:var(--nature)">${eval_.name}</b> · ${eval_.desc}`:'—';
+  
+  const isMyTurn=state.phase==='vote'&&state.currentPlayer===0&&!me.folded&&!me.voted;
+  $('#bStay').style.display=isMyTurn?'':'none';
+  $('#bFold').style.display=isMyTurn?'':'none';
+  $('#bNext').style.display=state.phase==='over'?'':'none';
+  
+  const max=Math.max(...state.seats.map(s=>s.score));
+  $('#scores').innerHTML='<ul>'+state.seats.map(s=>
+    `<li class="${s.me?'me':''} ${s.score===max?'lead':''}"><span class="dot"></span>${s.n}<span class="val">${s.score}</span></li>`).join('')+'</ul>';
+  
+  $('#legend').innerHTML=Object.entries(SPHERES).sort((a,b)=>b[1].w-a[1].w).map(([k,v],i)=>
+    `<div style="--c:${v.hex}"><i></i><b>${v.name}</b><span style="color:var(--mut);font-size:10px">${v.what}</span><span style="margin-left:auto;color:var(--mut);font-size:10px">вес ${4-i}</span></div>`).join('');
+  
+  $('#log').innerHTML=state.log.slice(0,10).map(l=>`<p class="${l.k||''}">${l.t}</p>`).join('');
+}
+
+const push=(t,k='')=>state.log.unshift({t,k});
+
+function newRound(){
+  state.deck=shuffle(TILES.map(t=>({...t})));
+  state.community=[];
+  state.phase='vote';
+  state.voteRound=1;
+  state.currentPlayer=0;
+  state.seats.forEach(s=>{s.hand=[];s.folded=false;s.res=null;s.voted=false;s.win=false});
+  
+  for(let i=0;i<2;i++) state.seats.forEach(s=>s.hand.push(state.deck.pop()));
+  
+  push(`<b>Раунд ${state.round}.</b> Раздано по 2 карты. Голосование 1/5 (без общих карт).`);
+  render();
+  
+  if(state.seats[0].isBot) setTimeout(botTurn,800);
+}
+
+function botTurn(){
+  if(state.phase!=='vote') return;
+  const bot=state.seats[state.currentPlayer];
+  if(!bot||!bot.isBot) return;
+  if(bot.folded||bot.voted){nextVoter();return}
+  
+  const handStrength=state.community.length>=1?evaluate([...bot.hand,...state.community]).lv:0;
+  const rand=Math.random();
+  
+  let stayChance;
+  if(state.voteRound===1) stayChance=0.9;
+  else if(state.voteRound<=3){
+    if(handStrength>=4) stayChance=0.85;
+    else if(handStrength>=2) stayChance=0.6;
+    else stayChance=0.35;
+  }else{
+    if(handStrength>=5) stayChance=0.9;
+    else if(handStrength>=3) stayChance=0.7;
+    else stayChance=0.4;
+  }
+  
+  const activeNotVoted=state.seats.filter(s=>!s.folded&&!s.voted&&s!==bot);
+  const activeStayed=state.seats.filter(s=>!s.folded&&s.voted);
+  if(activeNotVoted.length===0 && activeStayed.length===0){
+    bot.voted=true;
+    push(`${bot.n}: остался (обязан).`);
+    nextVoter();
+    return;
+  }
+  
+  if(rand<stayChance){
+    bot.voted=true;
+    push(`${bot.n}: остался.`);
+  }else{
+    bot.folded=true;
+    bot.voted=true;
+    push(`${bot.n}: вышел.`);
+  }
+  
+  nextVoter();
+}
+
+function nextVoter(){
+  let next=(state.currentPlayer+1)%4;
+  let count=0;
+  while((state.seats[next].folded||state.seats[next].voted)&&count<4){
+    next=(next+1)%4;
+    count++;
+  }
+  
+  if(count>=4){
+    afterVoteRound();
+    return;
+  }
+  
+  state.currentPlayer=next;
+  render();
+  
+  if(state.seats[next].isBot){
+    setTimeout(botTurn,800);
+  }
+}
+
+function afterVoteRound(){
+  const active=state.seats.filter(s=>!s.folded);
+  
+  if(active.length===1){
+    active[0].score+=20;
+    active[0].win=true;
+    push(`<b>${active[0].n}</b> — единственный остался и выигрывает +20 очков!`,'w');
+    state.phase='over';
+    render();
+    return;
+  }
+  
+  if(active.length===0){
+    push(`Все вышли. Никто не выиграл.`);
+    state.phase='over';
+    render();
+    return;
+  }
+  
+  if(state.voteRound<5 && state.community.length<4){
+    state.community.push(state.deck.pop());
+    push(`Выложена ${state.community.length}-я общая карта.`);
+  }else if(state.voteRound>=5){
+    push(`Вскрытие!`);
+    doReveal();
+    return;
+  }
+  
+  state.voteRound++;
+  state.seats.forEach(s=>{if(!s.folded) s.voted=false});
+  state.currentPlayer=0;
+  while(state.seats[state.currentPlayer].folded) state.currentPlayer=(state.currentPlayer+1)%4;
+  
+  push(`Голосование ${state.voteRound}/5.`);
+  render();
+  
+  if(state.seats[state.currentPlayer].isBot){
+    setTimeout(botTurn,800);
+  }
+}
+
+function playerStay(){
+  if(state.phase!=='vote'||state.currentPlayer!==0||state.seats[0].folded||state.seats[0].voted) return;
+  state.seats[0].voted=true;
+  push(`Вы: остались.`);
+  nextVoter();
+}
+
+function playerFold(){
+  if(state.phase!=='vote'||state.currentPlayer!==0) return;
+  const activeNotVoted=state.seats.filter(s=>!s.folded&&!s.voted);
+  const activeStayed=state.seats.filter(s=>!s.folded&&s.voted);
+  if(activeNotVoted.length===1 && activeStayed.length===0){
+    push(`Вы обязаны остаться — вы последний в игре!`);
+    state.seats[0].voted=true;
+    nextVoter();
+    return;
+  }
+  state.seats[0].folded=true;
+  state.seats[0].voted=true;
+  push(`Вы: вышли.`);
+  nextVoter();
+}
+
+function doReveal(){
+  state.phase='reveal';
+  state.seats.forEach(s=>{if(!s.folded&&s.hand.length) s.res=evaluate([...s.hand,...state.community])});
+  const active=state.seats.filter(s=>!s.folded&&s.res);
+  if(active.length===0){
+    push(`Все вышли.`);
+    state.phase='over';
+    render();
+    return;
+  }
+  let winner=active[0];
+  active.forEach(s=>{if(beats(s.res,winner.res)) winner=s});
+  const tied=active.filter(s=>s.res.lv===winner.res.lv&&JSON.stringify(s.res.key)===JSON.stringify(winner.res.key));
+  state.seats.forEach(s=>{s.win=tied.includes(s)});
+  
+  const gain=tied.length>1?10:20;
+  const comboPoints=tied[0].res.cards.reduce((sum,c)=>sum+c.r,0);
+  tied.forEach(s=>{s.score+=gain+comboPoints});
+  push(`<b>${tied.map(s=>s.n).join(' и ')}</b>: «${winner.res.name}» → +${gain+comboPoints} очков (комбинация: ${comboPoints}).`,'w');
+  state.phase='over';
+  render();
+}
+
+function nextRound(){
+  if(state.round>=ROUNDS){
+    const rank=[...state.seats].sort((a,b)=>b.score-a.score);
+    const gold=rank.filter(s=>s.score===rank[0].score);
+    push(`<b>Матч окончен!</b> ${gold.map(s=>s.n).join(' и ')} — ${rank[0].score}!`,'w');
+    state.seats.forEach(s=>{s.win=gold.includes(s)});
+    render();
+    $('#bNext').textContent='Новый матч';
+    $('#bNext').onclick=()=>{state.round=1;state.seats.forEach(s=>s.score=0);state.log=[];newRound();$('#bNext').textContent='Следующий раунд →';$('#bNext').onclick=nextRound};
+    return;
+  }
+  state.round++;
+  newRound();
+}
+
+$('#bStay').onclick=playerStay;
+$('#bFold').onclick=playerFold;
+$('#bNext').onclick=nextRound;
+
+const urlParams=new URLSearchParams(window.location.search);
+const roomParam=urlParams.get('room');
+if(roomParam){
+  setTimeout(()=>joinRoom(roomParam),500);
+}
+</script>
+</body>
+</html>
