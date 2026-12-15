@@ -48,7 +48,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:
 .table{background:linear-gradient(135deg,rgba(20,40,30,.9),rgba(10,25,18,.95)),repeating-linear-gradient(0deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px),repeating-linear-gradient(90deg,transparent,transparent 18px,rgba(255,255,255,.02) 18px,rgba(255,255,255,.02) 19px);border:3px solid #2a1f14;border-radius:16px;padding:20px;box-shadow:var(--shadow),inset 0 0 30px rgba(0,0,0,.4);position:relative;margin-bottom:14px}
 .table::before{content:"";position:absolute;inset:6px;border:1px solid rgba(243,234,214,.08);border-radius:10px;pointer-events:none}
 .community{display:flex;gap:10px;justify-content:center;align-items:center;min-height:160px;flex-wrap:wrap;padding:10px 0}
-.community .slot{width:90px;height:130px;border:2px dashed rgba(243,234,214,.2);border-radius:10px;display:grid;place-items:center;color:rgba(243,234,214,.25);font-size:11px;background:rgba(0,0,0,.15)}
+.community .slot{width:90px;height:130px;border:2px dashed rgba(243,234,214,.2);border-radius:10px;display:grid;place-items:center;color:rgba(243,234,214,.25);font-size:11px;background:rgba(0,0,0,.15);flex-shrink:0}
 .table-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 4px}
 .table-info .label{font-size:11px;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
 .table-info .count{font-size:22px;font-weight:900;color:var(--nation)}
@@ -86,32 +86,32 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:
     radial-gradient(circle at 50% 50%, transparent 0, transparent 90px, rgba(0,0,0,.04) 90px, rgba(0,0,0,.04) 91px),
     #f5edd6;
 }
-/* Шестиугольник ранга (справа вверху) */
+/* Шестиугольник ранга (справа вверху) — УМЕНЬШЕН */
 .tile .rank{
   position:absolute;
-  top:8px;right:8px;
-  width:38px;height:42px;
+  top:10px;right:10px;
+  width:32px;height:36px;
   display:grid;place-items:center;
-  font-weight:900;font-size:18px;
+  font-weight:900;font-size:15px;
   color:#fff;
   background:var(--c);
   clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
   z-index:3;
   text-shadow:0 1px 2px rgba(0,0,0,.3);
 }
-/* Эмблема масти (слева вверху, вместо дырочки) */
+/* Эмблема масти (слева вверху) — УМЕНЬШЕНА */
 .tile .emb{
   position:absolute;
-  top:8px;left:8px;
-  width:38px;height:42px;
+  top:10px;left:10px;
+  width:32px;height:36px;
   color:var(--cd);
-  opacity:.9;
+  opacity:.85;
   z-index:3;
 }
 /* Большая иконка объекта по центру */
 .tile .glyph{
   position:absolute;
-  top:46%;left:50%;
+  top:44%;left:50%;
   transform:translate(-50%,-55%);
   width:64px;height:64px;
   color:var(--cd);
@@ -120,7 +120,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:
 /* Название объекта */
 .tile .nm{
   position:absolute;
-  top:56%;left:50%;
+  top:55%;left:50%;
   transform:translateX(-50%);
   width:92%;
   text-align:center;
@@ -133,7 +133,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:
 /* Овал с метрикой */
 .tile .met{
   position:absolute;
-  top:68%;left:50%;
+  top:67%;left:50%;
   transform:translateX(-50%);
   font-size:11px;
   font-weight:700;
@@ -144,13 +144,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:
   white-space:nowrap;
   z-index:3;
 }
-/* Значок главной карты */
+/* Значок главной карты — ПО ЦЕНТРУ ВВЕРХУ, КРУПНЕЕ */
 .tile .crown{
   position:absolute;
-  top:54px;right:10px;
-  width:18px;height:18px;
-  z-index:3;
-  opacity:.75;
+  top:6px;left:50%;
+  transform:translateX(-50%);
+  width:24px;height:24px;
+  z-index:4;
+  opacity:.9;
 }
 .tile.rank-11 .crown{color:#cd7f32}
 .tile.rank-12 .crown{color:#c0c0c0}
@@ -224,9 +225,27 @@ aside{display:flex;flex-direction:column;gap:14px}
 .log p{margin:0;padding:7px 9px;border-radius:10px;background:#0a1c2c;border-left:3px solid var(--line);color:#c9d8e6}
 .log p.w{border-left-color:var(--nation)}
 .log p b{color:#fff}
+
+/* МОДАЛКИ */
+.modal{position:fixed;inset:0;background:rgba(4,12,20,.85);display:none;place-items:center;z-index:100;padding:16px}
+.modal.on{display:grid}
+.modal .box{max-width:900px;width:100%;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#0f2c47,#0a1a2a);border:1px solid #2c5c86;border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 16px;font-size:20px;letter-spacing:2px;color:var(--cream)}
+.modal .close-btn{position:absolute;top:16px;right:16px;background:var(--danger);color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:14px}
+.combo-grid{display:grid;gap:10px}
+.combo-item{background:#0a1c2c;border:1px solid var(--line);border-radius:10px;padding:12px}
+.combo-item h4{color:var(--nation);margin:0 0 6px;font-size:14px}
+.combo-item p{color:var(--mut);margin:0;font-size:12px}
+.atlas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.atlas-item{background:#0a1c2c;border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;transition:.2s}
+.atlas-item:hover{background:#12314b;transform:translateY(-2px)}
+.atlas-item .sphere-name{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.atlas-item .card-name{font-size:13px;font-weight:700;color:var(--cream);margin:4px 0}
+.atlas-item .card-metric{font-size:11px;color:var(--mut)}
+
 @media(max-width:1000px){main{grid-template-columns:1fr}.seats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:768px){
-.wrap{padding:8px}header.top{padding:8px 10px;gap:8px}.logo h1{font-size:18px}.logo svg{width:32px;height:32px}.chip{padding:4px 8px;font-size:10px}.btn{padding:6px 10px;font-size:11px}main{gap:8px;margin-top:8px}.board{padding:8px}.table{padding:12px;margin-bottom:8px}.community{min-height:110px;gap:6px}.community .slot,.community .tile{width:56px;height:82px}.community .tile .glyph{width:28px;height:28px}.community .tile .nm{font-size:7px}.community .tile .met{font-size:6px;padding:2px 5px}.community .tile .rank{width:22px;height:26px;font-size:11px}.community .tile .emb{width:22px;height:26px}.community .tile .sfp{font-size:5px;height:12px;letter-spacing:1px}.community .tile::after{height:12px}.community .tile .crown{width:10px;height:10px;top:34px;right:6px}.seats{grid-template-columns:repeat(2,1fr);gap:8px}.seat{padding:6px}.seat h3{font-size:11px;margin-bottom:4px}.seat .status{font-size:7px;padding:1px 5px;top:-6px;right:6px}.seat .tiles{gap:3px}.seat .combo{font-size:9px;margin-top:4px}.seat .tile{width:60px;height:90px}.seat .tile .glyph{width:30px;height:30px}.seat .tile .nm{font-size:7px}.seat .tile .met{font-size:6px;padding:2px 4px}.seat .tile .rank{width:22px;height:26px;font-size:11px}.seat .tile .emb{width:22px;height:26px}.seat .tile .sfp{font-size:5px;height:12px;letter-spacing:1px}.seat .tile::after{height:12px}.seat .tile .crown{width:10px;height:10px;top:34px;right:6px}.seat .tile .back-globe{width:32px;height:32px}.you{margin-top:8px;padding-top:8px}.you .head h3{font-size:12px}.hint{font-size:10px}.you .tile{width:80px;height:120px}.you .tile .glyph{width:40px;height:40px}.you .tile .nm{font-size:9px}.you .tile .met{font-size:8px;padding:3px 6px}.you .tile .rank{width:26px;height:30px;font-size:13px}.you .tile .emb{width:26px;height:30px}.you .tile .sfp{font-size:6px;height:14px}.you .tile::after{height:14px}.you .tile .crown{width:12px;height:12px;top:40px;right:8px}.you .tile .back-globe{width:44px;height:44px}.controls{gap:6px}.controls .btn{flex:1;min-width:0;padding:8px 6px;font-size:11px;text-align:center}aside{gap:8px}.card{padding:10px}.card h4{font-size:10px;margin-bottom:6px}.score li{font-size:11px;padding:4px 0}.legend{font-size:10px}.legend div{gap:4px}.log{max-height:180px;font-size:11px}.log p{padding:5px 7px;font-size:11px}
+.wrap{padding:8px}header.top{padding:8px 10px;gap:8px}.logo h1{font-size:18px}.logo svg{width:32px;height:32px}.chip{padding:4px 8px;font-size:10px}.btn{padding:6px 10px;font-size:11px}main{gap:8px;margin-top:8px}.board{padding:8px}.table{padding:12px;margin-bottom:8px}.community{min-height:110px;gap:6px}.community .slot,.community .tile{width:56px;height:82px}.community .tile .glyph{width:28px;height:28px;top:42%;transform:translate(-50%,-55%)}.community .tile .nm{font-size:7px;top:54%}.community .tile .met{font-size:6px;padding:2px 5px;top:66%}.community .tile .rank{width:22px;height:26px;font-size:11px;top:6px;right:6px}.community .tile .emb{width:22px;height:26px;top:6px;left:6px}.community .tile .sfp{font-size:5px;height:12px;letter-spacing:1px}.community .tile::after{height:12px}.community .tile .crown{width:14px;height:14px;top:4px}.seats{grid-template-columns:repeat(2,1fr);gap:8px}.seat{padding:6px}.seat h3{font-size:11px;margin-bottom:4px}.seat .status{font-size:7px;padding:1px 5px;top:-6px;right:6px}.seat .tiles{gap:3px}.seat .combo{font-size:9px;margin-top:4px}.seat .tile{width:60px;height:90px}.seat .tile .glyph{width:30px;height:30px}.seat .tile .nm{font-size:7px}.seat .tile .met{font-size:6px;padding:2px 4px}.seat .tile .rank{width:22px;height:26px;font-size:11px}.seat .tile .emb{width:22px;height:26px}.seat .tile .sfp{font-size:5px;height:12px;letter-spacing:1px}.seat .tile::after{height:12px}.seat .tile .crown{width:14px;height:14px;top:4px}.seat .tile .back-globe{width:32px;height:32px}.you{margin-top:8px;padding-top:8px}.you .head h3{font-size:12px}.hint{font-size:10px}.you .tile{width:80px;height:120px}.you .tile .glyph{width:40px;height:40px}.you .tile .nm{font-size:9px}.you .tile .met{font-size:8px;padding:3px 6px}.you .tile .rank{width:26px;height:30px;font-size:13px}.you .tile .emb{width:26px;height:30px}.you .tile .sfp{font-size:6px;height:14px}.you .tile::after{height:14px}.you .tile .crown{width:16px;height:16px;top:5px}.you .tile .back-globe{width:44px;height:44px}.controls{gap:6px}.controls .btn{flex:1;min-width:0;padding:8px 6px;font-size:11px;text-align:center}aside{gap:8px}.card{padding:10px}.card h4{font-size:10px;margin-bottom:6px}.score li{font-size:11px;padding:4px 0}.legend{font-size:10px}.legend div{gap:4px}.log{max-height:180px;font-size:11px}.log p{padding:5px 7px;font-size:11px}
 }
 </style>
 </head>
@@ -259,6 +278,8 @@ aside{display:flex;flex-direction:column;gap:14px}
   <div class="hstat">
     <div class="chip">Раунд <b id="roundN">1</b>/<span id="roundMax">5</span></div>
     <div class="chip">Фаза <b id="phaseN">Раздача</b></div>
+    <button class="btn" id="btnCombos">Комбинации</button>
+    <button class="btn" id="btnAtlas">Все карты</button>
   </div>
 </header>
 
@@ -314,6 +335,24 @@ aside{display:flex;flex-direction:column;gap:14px}
     </div>
   </aside>
 </main>
+</div>
+
+<!-- МОДАЛКА КОМБИНАЦИЙ -->
+<div class="modal" id="modalCombos">
+  <div class="box" style="position:relative">
+    <button class="close-btn" onclick="$('#modalCombos').classList.remove('on')">✕</button>
+    <h2>Комбинации карт</h2>
+    <div class="combo-grid" id="comboList"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА АТЛАСА КАРТ -->
+<div class="modal" id="modalAtlas">
+  <div class="box" style="position:relative">
+    <button class="close-btn" onclick="$('#modalAtlas').classList.remove('on')">✕</button>
+    <h2>Все карты (52 штуки)</h2>
+    <div class="atlas-grid" id="atlasList"></div>
+  </div>
 </div>
 
 <script>
@@ -436,15 +475,15 @@ const TILES=[
 ];
 
 const LEVELS=[
-  {lv:0,name:'Ориентир',pts:4},
-  {lv:1,name:'Пара',pts:8},
-  {lv:2,name:'Две пары',pts:15},
-  {lv:3,name:'Тройка',pts:25},
-  {lv:4,name:'Траектория',pts:35},
-  {lv:5,name:'Путь',pts:45},
-  {lv:6,name:'Шёлковый путь',pts:60},
-  {lv:7,name:'Атлас сфер',pts:80},
-  {lv:8,name:'Атлас сфер мира',pts:100}
+  {lv:0,name:'Ориентир',pts:4,desc:'Старшая карта'},
+  {lv:1,name:'Пара',pts:8,desc:'2 карты одного ранга'},
+  {lv:2,name:'Две пары',pts:15,desc:'2 пары разного ранга'},
+  {lv:3,name:'Тройка',pts:25,desc:'3 карты одного ранга'},
+  {lv:4,name:'Траектория',pts:35,desc:'4 карты подряд по рангу'},
+  {lv:5,name:'Путь',pts:45,desc:'4 карты одной сферы'},
+  {lv:6,name:'Шёлковый путь',pts:60,desc:'4 карты подряд одной сферы'},
+  {lv:7,name:'Атлас сфер',pts:80,desc:'4 карты одного ранга'},
+  {lv:8,name:'Атлас сфер мира',pts:100,desc:'4 карты одного ранга + 1 рангом ниже'}
 ];
 const ROUNDS=5;
 
@@ -536,7 +575,7 @@ const players=[];
 $('#btnCreate').onclick=()=>{
   isHost=true;
   roomId='geo-'+Math.random().toString(36).substr(2,6);
-  peer=new Peer(roomId,{host:'0.peerjs.com',port:443,secure:true});
+  peer=new Peer(roomId);
   peer.on('open',id=>{
     $('#menuScreen').style.display='none';
     $('#roomScreen').classList.add('on');
@@ -564,7 +603,7 @@ $('#btnJoin').onclick=()=>{
 
 function joinRoom(id){
   roomId=id;
-  peer=new Peer({host:'0.peerjs.com',port:443,secure:true});
+  peer=new Peer();
   peer.on('open',id=>{
     conn=peer.connect(roomId);
     conn.on('open',()=>{
@@ -891,6 +930,27 @@ function nextRound(){
   state.round++;
   newRound();
 }
+
+// Заполнение модалок
+function fillCombos(){
+  $('#comboList').innerHTML=LEVELS.map(l=>
+    `<div class="combo-item"><h4>${l.name} (${l.pts} очков)</h4><p>${l.desc}</p></div>`
+  ).join('');
+}
+
+function fillAtlas(){
+  $('#atlasList').innerHTML=TILES.map(t=>{
+    const sp=SPHERES[t.s];
+    return `<div class="atlas-item" style="border-left:3px solid ${sp.hex}">
+      <div class="sphere-name">${sp.name}</div>
+      <div class="card-name">${t.n} ${t.main?'★':''}</div>
+      <div class="card-metric">Ранг ${t.r} · ${t.m}</div>
+    </div>`;
+  }).join('');
+}
+
+$('#btnCombos').onclick=()=>{fillCombos();$('#modalCombos').classList.add('on')};
+$('#btnAtlas').onclick=()=>{fillAtlas();$('#modalAtlas').classList.add('on')};
 
 $('#bStay').onclick=playerStay;
 $('#bFold').onclick=playerFold;
