@@ -367,9 +367,6 @@ footer{margin-top:14px;font-size:11.5px;color:#5f7c96;text-align:center}
 </div></div>
 
 <script type="module">
-import { joinRoom as joinNostr } from 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/nostr/+esm'
-import { joinRoom as joinTorrent } from 'https://cdn.jsdelivr.net/npm/trystero@0.20.0/torrentio/+esm'
-
 /* ================= ДАННЫЕ ================= */
 const HEX='M12 2.5 3.8 7.25V16.75L12 21.5 20.2 16.75V7.25Z';
 const EMB={
@@ -571,8 +568,7 @@ function beats(a,b){return a.lv!==b.lv?a.lv>b.lv:compareKeys(a.key,b.key)>0}
 
 /* ================= СОСТОЯНИЕ ================= */
 let ROLE='solo', MY=0;
-let room=null, sendMsg=null;
-let hostId=null;
+let room=null, sendMsg=null, hostId=null;
 const BOT_NAMES=['Экватор','Муссон','Таймыр'];
 
 const game={round:1,phase:'idle',deck:[],community:[],log:[],currentPlayer:0,voteRound:0,
@@ -786,39 +782,33 @@ function hostNext(){
   game.round++;startRound();
 }
 
-/* ================= СЕТЬ (Trystero, без регистрации) ================= */
-const TRANSPORTS=[
-  {name:'nostr', fn:joinNostr},
-  {name:'torrentio', fn:joinTorrent}
-];
+/* ================= СЕТЬ (Trystero, динамические импорты, без регистрации) ================= */
 const APP_ID='geosfera-geo8-2026';
+const TRANSPORTS=[
+  {name:'nostr',    url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/nostr/+esm'},
+  {name:'torrent',  url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/torrent/+esm'},
+  {name:'mqtt',     url:'https://cdn.jsdelivr.net/npm/trystero@0.20.0/mqtt/+esm'}
+];
 
-function makeRoom(code,onReady,onAllFail){
-  let ti=0;
-  function tryNext(){
-    if(ti>=TRANSPORTS.length){onAllFail();return}
-    const {name,fn}=TRANSPORTS[ti];
-    $('#menuStatus').textContent='Подключение ('+name+', '+ (ti+1) +'/'+TRANSPORTS.length+')…';
-    let settled=false;
-    let r;
-    try{ r=fn({appId:APP_ID}, code) }catch(e){ ti++; tryNext(); return }
-    const timer=setTimeout(()=>{
-      if(!settled){settled=true;try{r.leave()}catch(e){};ti++;tryNext()}
-    },12000);
-    r.ready.then(()=>{
-      if(settled)return;
-      settled=true;clearTimeout(timer);
-      onReady(r,name);
-    }).catch(()=>{
-      if(settled)return;
-      settled=true;clearTimeout(timer);try{r.leave()}catch(e){};ti++;tryNext();
-    });
-    r.on('error',()=>{
-      if(settled)return;
-      settled=true;clearTimeout(timer);try{r.leave()}catch(e){};ti++;tryNext();
-    });
+async function makeRoom(code,onReady,onAllFail){
+  for(const t of TRANSPORTS){
+    $('#menuStatus').textContent='Подключение ('+t.name+', '+(TRANSPORTS.indexOf(t)+1)+'/'+TRANSPORTS.length+')…';
+    let r=null;
+    try{
+      const mod=await import(t.url);
+      r=mod.joinRoom({appId:APP_ID},code);
+      await Promise.race([
+        r.ready,
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))
+      ]);
+    }catch(e){
+      try{r&&r.leave()}catch(_){}
+      continue;
+    }
+    onReady(r,t.name);
+    return;
   }
-  tryNext();
+  onAllFail();
 }
 
 function packState(){
@@ -894,7 +884,7 @@ function hostSetup(code){
     });
   },()=>{
     $('#menuStatus').className='status err';
-    $('#menuStatus').textContent='Не удалось подключиться ни к одному серверу. Играйте с ботами или попробуйте мобильный интернет.';
+    $('#menuStatus').textContent='Не удалось подключиться к серверам. Играйте с ботами или попробуйте мобильный интернет.';
   });
 }
 function renderPlist(){
